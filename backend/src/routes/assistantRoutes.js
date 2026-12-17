@@ -9,7 +9,15 @@ const adempimentiRepository = require("../repositories/adempimentiRepository");
 
 const router = express.Router();
 const MODEL = "anthropic/claude-sonnet-5.5";
-const MAX_RESULT_ROWS = 100;
+const SEARCH_PAGE_SIZE = 100;
+const searchMoreSchema = z.object({
+  entity: z.enum(["clienti", "configurazioni", "scadenze", "adempimenti", "appunti", "note", "tipologie", "sottotipologie", "cestino"]),
+  searchTerm: z.string().max(160).nullable().optional(),
+  year: z.number().int().min(2000).max(2100).nullable().optional(),
+  status: z.enum(["da_fare", "in_corso", "completato", "text_only"]).nullable().optional(),
+  activeOnly: z.boolean().nullable().optional(),
+  offset: z.number().int().min(0).max(1000000),
+}).strict();
 const pendingActions = new Map();
 const requestWindows = new Map();
 const ACTION_TTL_MS = 2 * 60 * 1000;
@@ -52,7 +60,7 @@ const intentSchema = z
     year: z.number().int().min(2000).max(2100).nullable(),
     status: z.enum(["da_fare", "in_corso", "completato", "text_only"]).nullable(),
     activeOnly: z.boolean().nullable(),
-    operation: z.enum(["create_client", "create_note", "assign_adempimento", "complete_note"]).nullable(),
+    operation: z.enum(["create_client", "create_note", "assign_adempimento", "complete_note", "delete_client", "delete_note", "delete_assignment"]).nullable(),
     targetName: z.string().max(120).nullable(),
     categoryName: z.string().max(100).nullable(),
     adempimentoName: z.string().max(140).nullable(),
@@ -131,7 +139,7 @@ function safeSearchPattern(term) {
   return `%${cleaned.replace(/[\\%_]/g, "\\$&")}%`;
 }
 
-function searchData(intent) {
+function searchData(intent, offset = 0) {
   const { entity, searchTerm, status, year, activeOnly } = intent;
   const pattern = safeSearchPattern(searchTerm);
   const hasTerm = Boolean(String(searchTerm || "").trim());
@@ -146,8 +154,8 @@ function searchData(intent) {
        FROM clienti
        WHERE (? = 0 OR attivo = 1)
          AND (? = 0 OR nome LIKE ? ESCAPE '\\' OR codice_fiscale LIKE ? ESCAPE '\\' OR partita_iva LIKE ? ESCAPE '\\' OR email LIKE ? ESCAPE '\\' OR pec LIKE ? ESCAPE '\\')
-       ORDER BY nome LIMIT ?`,
-      [activeOnly === false ? 0 : 1, hasTerm ? 1 : 0, pattern, pattern, pattern, pattern, pattern, MAX_RESULT_ROWS],
+       ORDER BY nome LIMIT ? OFFSET ?`,
+      [activeOnly === false ? 0 : 1, hasTerm ? 1 : 0, pattern, pattern, pattern, pattern, pattern, SEARCH_PAGE_SIZE + 1, offset],
     );
   } else if (entity === "scadenze") {
     label = `Scadenze e adempimenti assegnati — ${selectedYear}`;
@@ -159,8 +167,8 @@ function searchData(intent) {
        WHERE ac.anno = ?
          AND (? = 0 OR ac.stato = ?)
          AND (? = 0 OR c.nome LIKE ? ESCAPE '\\' OR a.nome LIKE ? ESCAPE '\\')
-       ORDER BY c.nome, a.nome, ac.mese, ac.trimestre, ac.semestre LIMIT ?`,
-      [selectedYear, status ? 1 : 0, status, hasTerm ? 1 : 0, pattern, pattern, MAX_RESULT_ROWS],
+       ORDER BY c.nome, a.nome, ac.mese, ac.trimestre, ac.semestre LIMIT ? OFFSET ?`,
+      [selectedYear, status ? 1 : 0, status, hasTerm ? 1 : 0, pattern, pattern, SEARCH_PAGE_SIZE + 1, offset],
     );
   } else if (entity === "adempimenti") {
     label = "Adempimenti disponibili";
@@ -168,8 +176,8 @@ function searchData(intent) {
       `SELECT id, codice, nome, descrizione, scadenza_tipo, is_contabilita, has_rate, is_checkbox, is_text_only, rate_labels, anno_validita, attivo
        FROM adempimenti
        WHERE (? = 0 OR nome LIKE ? ESCAPE '\\' OR codice LIKE ? ESCAPE '\\' OR descrizione LIKE ? ESCAPE '\\')
-       ORDER BY nome LIMIT ?`,
-      [hasTerm ? 1 : 0, pattern, pattern, pattern, MAX_RESULT_ROWS],
+ORDER BY nome LIMIT ? OFFSET ?`,
+      [hasTerm ? 1 : 0, pattern, pattern, pattern, SEARCH_PAGE_SIZE + 1, offset],
     );
   } else if (entity === "appunti") {
     label = "Scadenze dello studio";
@@ -178,8 +186,8 @@ function searchData(intent) {
        FROM appunti a LEFT JOIN clienti c ON c.id = a.id_cliente
        WHERE (? = 0 OR a.titolo LIKE ? ESCAPE '\\' OR a.contenuto LIKE ? ESCAPE '\\' OR c.nome LIKE ? ESCAPE '\\')
          AND (? = 0 OR a.completato = ?)
-       ORDER BY a.completato, a.data_scadenza IS NULL, a.data_scadenza LIMIT ?`,
-      [hasTerm ? 1 : 0, pattern, pattern, pattern, status ? 1 : 0, status === "completato" ? 1 : 0, MAX_RESULT_ROWS],
+       ORDER BY a.completato, a.data_scadenza IS NULL, a.data_scadenza LIMIT ? OFFSET ?`,
+      [hasTerm ? 1 : 0, pattern, pattern, pattern, status ? 1 : 0, status === "completato" ? 1 : 0, SEARCH_PAGE_SIZE + 1, offset],
     );
   } else if (entity === "note") {
     label = "Note e documenti";
@@ -187,14 +195,14 @@ function searchData(intent) {
       `SELECT pb.id, pb.tipo, pb.titolo, pb.contenuto, pb.allegati, pb.data_creazione, c.nome AS cliente
        FROM pagina_bianca pb LEFT JOIN clienti c ON c.id = pb.id_cliente
        WHERE (? = 0 OR pb.titolo LIKE ? ESCAPE '\\' OR pb.contenuto LIKE ? ESCAPE '\\' OR pb.allegati LIKE ? ESCAPE '\\' OR c.nome LIKE ? ESCAPE '\\')
-       ORDER BY pb.data_creazione DESC LIMIT ?`,
-      [hasTerm ? 1 : 0, pattern, pattern, pattern, pattern, MAX_RESULT_ROWS],
+       ORDER BY pb.data_creazione DESC LIMIT ? OFFSET ?`,
+      [hasTerm ? 1 : 0, pattern, pattern, pattern, pattern, SEARCH_PAGE_SIZE + 1, offset],
     );
   } else if (entity === "tipologie") {
     label = "Tipologie clienti";
     rows = queryAll(
-      `SELECT id, codice, nome, descrizione, colore FROM tipologie_cliente WHERE (? = 0 OR nome LIKE ? ESCAPE '\\' OR codice LIKE ? ESCAPE '\\' OR descrizione LIKE ? ESCAPE '\\') ORDER BY nome LIMIT ?`,
-      [hasTerm ? 1 : 0, pattern, pattern, pattern, MAX_RESULT_ROWS],
+      `SELECT id, codice, nome, descrizione, colore FROM tipologie_cliente WHERE (? = 0 OR nome LIKE ? ESCAPE '\\' OR codice LIKE ? ESCAPE '\\' OR descrizione LIKE ? ESCAPE '\\') ORDER BY nome LIMIT ? OFFSET ?`,
+      [hasTerm ? 1 : 0, pattern, pattern, pattern, SEARCH_PAGE_SIZE + 1, offset],
     );
   } else if (entity === "configurazioni") {
     label = `Configurazioni annuali — ${selectedYear}`;
@@ -207,8 +215,8 @@ function searchData(intent) {
        WHERE (? = 0 OR c.attivo = 1)
          AND (? = 0 OR cc.anno = ?)
          AND (? = 0 OR c.nome LIKE ? ESCAPE '\\' OR t.nome LIKE ? ESCAPE '\\' OR st.nome LIKE ? ESCAPE '\\' OR cc.col2_value LIKE ? ESCAPE '\\' OR cc.col3_value LIKE ? ESCAPE '\\' OR cc.periodicita LIKE ? ESCAPE '\\')
-       ORDER BY c.nome, cc.anno DESC LIMIT ?`,
-      [activeOnly === false ? 0 : 1, year ? 1 : 0, selectedYear, hasTerm ? 1 : 0, pattern, pattern, pattern, pattern, pattern, pattern, MAX_RESULT_ROWS],
+       ORDER BY c.nome, cc.anno DESC LIMIT ? OFFSET ?`,
+      [activeOnly === false ? 0 : 1, year ? 1 : 0, selectedYear, hasTerm ? 1 : 0, pattern, pattern, pattern, pattern, pattern, pattern, SEARCH_PAGE_SIZE + 1, offset],
     );
   } else if (entity === "sottotipologie") {
     label = "Sottotipologie clienti";
@@ -217,20 +225,29 @@ function searchData(intent) {
        FROM sottotipologie st
        JOIN tipologie_cliente t ON t.id = st.id_tipologia
        WHERE (? = 0 OR st.nome LIKE ? ESCAPE '\\' OR st.codice LIKE ? ESCAPE '\\' OR t.nome LIKE ? ESCAPE '\\')
-       ORDER BY t.nome, st.ordine, st.nome LIMIT ?`,
-      [hasTerm ? 1 : 0, pattern, pattern, pattern, MAX_RESULT_ROWS],
+       ORDER BY t.nome, st.ordine, st.nome LIMIT ? OFFSET ?`,
+      [hasTerm ? 1 : 0, pattern, pattern, pattern, SEARCH_PAGE_SIZE + 1, offset],
     );
   } else if (entity === "cestino") {
     label = "Elementi nel cestino";
     rows = queryAll(
       `SELECT id, tabella, record_id, data_eliminazione FROM cestino
        WHERE (? = 0 OR tabella LIKE ? ESCAPE '\\' OR CAST(record_id AS TEXT) LIKE ? ESCAPE '\\' OR dati_json LIKE ? ESCAPE '\\')
-       ORDER BY data_eliminazione DESC LIMIT ?`,
-      [hasTerm ? 1 : 0, pattern, pattern, pattern, MAX_RESULT_ROWS],
+       ORDER BY data_eliminazione DESC LIMIT ? OFFSET ?`,
+      [hasTerm ? 1 : 0, pattern, pattern, pattern, SEARCH_PAGE_SIZE + 1, offset],
     );
   }
 
-  return { entity, label, rows, truncated: rows.length === MAX_RESULT_ROWS };
+  const hasMore = rows.length > SEARCH_PAGE_SIZE;
+  const pageRows = rows.slice(0, SEARCH_PAGE_SIZE);
+  return {
+    entity,
+    label,
+    rows: pageRows,
+    truncated: hasMore,
+    nextOffset: offset + pageRows.length,
+    continuation: { entity, searchTerm, status, year, activeOnly },
+  };
 }
 
 function getReport(year) {
@@ -358,13 +375,77 @@ function prepareAction(intent) {
     };
   }
 
+  if (operation === "delete_client") {
+    const name = cleanInput(intent.targetName, 120);
+    if (!name) return { error: "Per eliminare un cliente indicami il nome esatto della scheda." };
+    const client = findExactActiveClient(name);
+    if (!client) return { error: `Non trovo un solo cliente attivo con il nome esatto “${name}”. Nessuna eliminazione è stata preparata.` };
+    const eligibility = clientiRepository.canDeleteCliente(client.id);
+    if (!eligibility.canDelete) return { error: `Non posso eliminare “${client.nome}”: ha ${eligibility.adempimentiCount} adempimenti collegati. Gestiscili prima nella sezione Scadenzario.` };
+    return {
+      description: `Spostare nel cestino la scheda del cliente “${client.nome}”. Il gestionale ricontrollerà che non abbia adempimenti collegati prima di disattivarla.`,
+      action: { operation, id: client.id, name: client.nome },
+    };
+  }
+
+  if (operation === "delete_note") {
+    const title = cleanInput(intent.noteTitle || intent.searchTerm, 160);
+    const clientName = cleanInput(intent.targetName, 120);
+    if (title.length < 2) return { error: "Per eliminare una scadenza dello studio indicami il titolo esatto." };
+    let client = null;
+    if (clientName) {
+      client = findExactActiveClient(clientName);
+      if (!client) return { error: `Non trovo un cliente attivo con il nome esatto “${clientName}”. Nessuna eliminazione è stata preparata.` };
+    }
+    const matches = queryAll(
+      `SELECT a.id, a.titolo, c.nome AS cliente
+       FROM appunti a LEFT JOIN clienti c ON c.id = a.id_cliente
+       WHERE LOWER(TRIM(a.titolo)) = LOWER(TRIM(?)) AND (? = 0 OR a.id_cliente = ?)
+       ORDER BY a.id LIMIT 2`,
+      [title, client ? 1 : 0, client?.id || null],
+    );
+    if (matches.length !== 1) {
+      return { error: matches.length ? `Ci sono più scadenze chiamate “${title}”; specifica anche il cliente per identificare quella corretta.` : `Non trovo una scadenza dello studio con il titolo esatto “${title}”.` };
+    }
+    const note = matches[0];
+    return {
+      description: `Spostare nel cestino la scadenza dello studio “${note.titolo}”${note.cliente ? ` associata a ${note.cliente}` : ""}.`,
+      action: { operation, id: note.id, title: note.titolo },
+    };
+  }
+
+  if (operation === "delete_assignment") {
+    const clientName = cleanInput(intent.targetName, 120);
+    const adempimentoName = cleanInput(intent.adempimentoName, 140);
+    const year = intent.year || new Date().getFullYear();
+    if (!clientName || !adempimentoName) return { error: "Per eliminare un adempimento indicami il nome esatto del cliente e dell’adempimento." };
+    const client = findExactActiveClient(clientName);
+    if (!client) return { error: `Non trovo un solo cliente attivo con il nome esatto “${clientName}”. Nessuna eliminazione è stata preparata.` };
+    const adempimento = findExactAdempimento(adempimentoName);
+    if (!adempimento) return { error: `Non trovo un adempimento attivo con il nome esatto “${adempimentoName}”. Nessuna eliminazione è stata preparata.` };
+    const count = queryOne(
+      "SELECT COUNT(*) AS totale FROM adempimenti_cliente WHERE id_cliente = ? AND id_adempimento = ? AND anno = ?",
+      [client.id, adempimento.id, year],
+    ).totale;
+    if (!count) return { error: `Non trovo periodi di “${adempimento.nome}” assegnati a ${client.nome} per il ${year}.` };
+    return {
+      description: `Spostare nel cestino ${count} periodi dell’adempimento “${adempimento.nome}” assegnato a ${client.nome} per il ${year}.`,
+      action: { operation, clientId: client.id, clientName: client.nome, adempimentoId: adempimento.id, adempimentoName: adempimento.nome, year, expectedCount: count },
+    };
+  }
+
   return { error: "Questa modifica non è disponibile dall’assistente. Apri la sezione interessata per completarla." };
 }
 
 function createProposal(prepared) {
   const token = crypto.randomBytes(32).toString("base64url");
   pendingActions.set(token, { ...prepared.action, expiresAt: Date.now() + ACTION_TTL_MS });
-  return { token, description: prepared.description, expiresInSeconds: ACTION_TTL_MS / 1000 };
+  return {
+    token,
+    description: prepared.description,
+    destructive: prepared.action.operation.startsWith("delete_"),
+    expiresInSeconds: ACTION_TTL_MS / 1000,
+  };
 }
 
 async function interpretMessage(text, history, currentPage) {
@@ -375,7 +456,7 @@ async function interpretMessage(text, history, currentPage) {
 Restituisci soltanto un'intenzione strutturata conforme allo schema. Non inventare dati, record, numeri, stati, tabelle o scorciatoie. I risultati li leggerà il backend locale; non puoi vederli.
 Pagine disponibili: dashboard, clienti, scadenzario, scadenzario_globale, sintesi, adempimenti, tipologie, appunti (scadenze studio), pagina_bianca (note e documenti), cestino, scorciatoie.
 Per trovare o filtrare record usa kind=search e seleziona l'entità più adatta tra clienti, configurazioni annuali, scadenze assegnate, catalogo adempimenti, appunti, note, tipologie, sottotipologie e cestino. Per numeri aggregati usa kind=report. Se l'utente chiede di aprire/andare a una sezione usa kind=navigate e page.
-Puoi solo preparare queste azioni (mai eseguirle): create_client (richiede targetName e categoryName), create_note (richiede noteTitle; può usare content, targetName, dueDate AAAA-MM-GG e priority), assign_adempimento (richiede targetName cliente, adempimentoName e year), complete_note (richiede noteTitle o searchTerm). In ogni altro caso spiega con kind=reply o chiedi i dati mancanti.
+Puoi solo preparare queste azioni (mai eseguirle): create_client (richiede targetName e categoryName), create_note (richiede noteTitle; può usare content, targetName, dueDate AAAA-MM-GG e priority), assign_adempimento (richiede targetName cliente, adempimentoName e year), complete_note (richiede noteTitle o searchTerm), delete_client (richiede targetName esatto), delete_note (richiede noteTitle esatto e, se serve a distinguere omonimi, targetName cliente), delete_assignment (richiede targetName cliente, adempimentoName esatto e year). Le eliminazioni devono essere richieste esplicitamente, vengono proposte per conferma e rispettano i vincoli del gestionale; non eliminare mai in blocco o per nomi approssimativi.
 Per creare un cliente non inventare tipologia; se non è indicata chiedila. Non chiedere o inferire codice fiscale, partita IVA, email, IBAN o altri dati non forniti.
 Per assegnare un adempimento non scegliere più clienti, non applicare a tutti e non inferire un nome simile: chiedi i nomi esatti. Non dare consulenza fiscale/legale definitiva; descrivi solo il programma e i suoi flussi. Non affermare che una ricerca o modifica è avvenuta: il server esegue le ricerche e chiede conferma per ogni modifica.
 Usa report/search/navigation solo quando pertinenti. Il termine di ricerca deve essere breve e fedele alla richiesta, senza aggiungere dati. Per domande generali sul software rispondi in modo conciso, senza inventare scorciatoie; indica che la sezione Scorciatoie e la guida PDF contengono l'elenco completo.`,
@@ -383,6 +464,18 @@ Usa report/search/navigation solo quando pertinenti. Il termine di ricerca deve 
   });
   return output;
 }
+
+router.post("/assistant/search-more", requireSameOrigin, limitRequests, (req, res) => {
+  const parsed = searchMoreSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Criteri di ricerca non validi." });
+  try {
+    const { offset, ...intent } = parsed.data;
+    return res.json({ result: searchData(intent, offset) });
+  } catch (error) {
+    console.error("[assistant] Errore nel caricamento dei risultati:", error.message);
+    return res.status(500).json({ error: "Non riesco a caricare altri risultati in questo momento." });
+  }
+});
 
 router.post("/assistant/message", requireSameOrigin, limitRequests, async (req, res) => {
   const text = cleanInput(req.body?.text, 2000);
@@ -473,6 +566,33 @@ router.post("/assistant/confirm", requireSameOrigin, (req, res) => {
       appuntiRepository.toggleAppuntoCompletato(action.id, true);
       message = `Appunto “${action.title}” segnato come completato.`;
       req.app.get("io")?.emit("broadcast:appunti_updated");
+    } else if (action.operation === "delete_client") {
+      const client = queryOne("SELECT id, nome FROM clienti WHERE id = ? AND attivo = 1", [action.id]);
+      if (!client) return res.status(409).json({ error: "Il cliente non è più attivo. Nessuna eliminazione è stata eseguita." });
+      const eligibility = clientiRepository.canDeleteCliente(action.id);
+      if (!eligibility.canDelete) return res.status(409).json({ error: `La scheda è cambiata: “${client.nome}” ora ha ${eligibility.adempimentiCount} adempimenti collegati. Nessuna eliminazione è stata eseguita.` });
+      clientiRepository.deleteCliente(action.id);
+      message = `Scheda di “${client.nome}” spostata nel cestino.`;
+      req.app.get("io")?.emit("broadcast:clienti_updated");
+    } else if (action.operation === "delete_note") {
+      const note = queryOne("SELECT id, titolo FROM appunti WHERE id = ?", [action.id]);
+      if (!note) return res.status(409).json({ error: "La scadenza non è più presente. Nessuna eliminazione è stata eseguita." });
+      appuntiRepository.deleteAppunto(action.id);
+      message = `Scadenza “${note.titolo}” spostata nel cestino.`;
+      req.app.get("io")?.emit("broadcast:appunti_updated");
+    } else if (action.operation === "delete_assignment") {
+      const client = queryOne("SELECT id FROM clienti WHERE id = ? AND attivo = 1", [action.clientId]);
+      const adempimento = queryOne("SELECT id FROM adempimenti WHERE id = ? AND attivo = 1", [action.adempimentoId]);
+      if (!client || !adempimento) return res.status(409).json({ error: "Il cliente o l’adempimento non è più attivo. Nessuna eliminazione è stata eseguita." });
+      const currentCount = queryOne(
+        "SELECT COUNT(*) AS totale FROM adempimenti_cliente WHERE id_cliente = ? AND id_adempimento = ? AND anno = ?",
+        [action.clientId, action.adempimentoId, action.year],
+      ).totale;
+      if (currentCount !== action.expectedCount) return res.status(409).json({ error: "I periodi assegnati sono cambiati dopo la richiesta. Nessuna eliminazione è stata eseguita; prepara di nuovo l’operazione." });
+      const result = adempimentiRepository.eliminaAdempimentiDaClienti([action.adempimentoId], [action.clientId], action.year);
+      message = `${result.eliminati} periodi di “${action.adempimentoName}” per ${action.clientName} spostati nel cestino.`;
+      req.app.get("io")?.emit("broadcast:clienti_updated");
+      req.app.get("io")?.emit("broadcast:scadenzario_updated");
     } else {
       return res.status(400).json({ error: "Operazione non supportata." });
     }

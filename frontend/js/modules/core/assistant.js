@@ -117,6 +117,18 @@
     return String(value);
   }
 
+  function appendResultRows(body, rows, columns) {
+    rows.forEach((row) => {
+      const tr = document.createElement("tr");
+      columns.forEach((column) => {
+        const td = document.createElement("td");
+        td.textContent = formatValue(row[column]);
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+  }
+
   function appendNavigationButton(parent, page) {
     if (!pageLabels[page]) return;
     const button = document.createElement("button");
@@ -141,6 +153,8 @@
     title.textContent = result.label || "Risultati";
     card.appendChild(title);
 
+    let columns = [];
+    let body = null;
     if (!result.rows.length) {
       const empty = document.createElement("p");
       empty.className = "assistant-empty";
@@ -151,7 +165,7 @@
       wrap.className = "assistant-table-wrap";
       const table = document.createElement("table");
       table.className = "assistant-table";
-      const columns = Object.keys(result.rows[0]);
+      columns = Object.keys(result.rows[0]);
       const head = document.createElement("thead");
       const headingRow = document.createElement("tr");
       columns.forEach((column) => {
@@ -161,25 +175,18 @@
         headingRow.appendChild(cell);
       });
       head.appendChild(headingRow);
-      const body = document.createElement("tbody");
-      result.rows.forEach((row) => {
-        const tr = document.createElement("tr");
-        columns.forEach((column) => {
-          const td = document.createElement("td");
-          td.textContent = formatValue(row[column]);
-          tr.appendChild(td);
-        });
-        body.appendChild(tr);
-      });
+      body = document.createElement("tbody");
+      appendResultRows(body, result.rows, columns);
       table.append(head, body);
       wrap.appendChild(table);
       card.appendChild(wrap);
     }
 
+    let footnote = null;
     if (result.truncated) {
-      const footnote = document.createElement("p");
+      footnote = document.createElement("p");
       footnote.className = "assistant-result-footnote";
-      footnote.textContent = "Mostrati i primi 100 risultati. Aggiungi criteri più precisi per restringere la ricerca.";
+      footnote.textContent = `Mostrati ${result.rows.length} risultati. Carica gli altri per consultare l’intero archivio.`;
       card.appendChild(footnote);
     }
 
@@ -199,6 +206,40 @@
     actions.appendChild(printButton);
     const currentResultPage = pageByEntity[result.entity];
     if (currentResultPage) appendNavigationButton(actions, currentResultPage);
+    if (result.truncated && body && result.continuation) {
+      let nextOffset = result.nextOffset;
+      let hasMore = true;
+      const loadMore = document.createElement("button");
+      loadMore.type = "button";
+      loadMore.className = "assistant-quiet-button";
+      loadMore.textContent = "Carica altri risultati";
+      loadMore.addEventListener("click", async () => {
+        loadMore.disabled = true;
+        try {
+          const response = await fetch("/api/assistant/search-more", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...result.continuation, offset: nextOffset }),
+            credentials: "same-origin",
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Impossibile caricare altri risultati.");
+          appendResultRows(body, data.result.rows, columns);
+          nextOffset = data.result.nextOffset;
+          hasMore = data.result.truncated;
+          footnote.textContent = hasMore
+            ? `Mostrati ${nextOffset} risultati. Carica gli altri per consultare l’intero archivio.`
+            : `Archivio consultato: ${nextOffset} risultati.`;
+          if (hasMore) loadMore.disabled = false;
+          else loadMore.remove();
+          messages.scrollTop = messages.scrollHeight;
+        } catch (error) {
+          loadMore.disabled = false;
+          footnote.textContent = error.message || "Impossibile caricare altri risultati.";
+        }
+      });
+      actions.appendChild(loadMore);
+    }
     card.appendChild(actions);
     messages.appendChild(card);
     messages.scrollTop = messages.scrollHeight;
@@ -209,7 +250,7 @@
     card.className = "assistant-action-card";
     const title = document.createElement("div");
     title.className = "assistant-action-title";
-    title.textContent = "Conferma operazione";
+    title.textContent = proposal.destructive ? "Conferma eliminazione" : "Conferma operazione";
     const description = document.createElement("p");
     description.className = "assistant-action-description";
     description.textContent = proposal.description;
@@ -218,7 +259,7 @@
     const confirmButton = document.createElement("button");
     confirmButton.className = "assistant-confirm-button";
     confirmButton.type = "button";
-    confirmButton.textContent = "Conferma e applica";
+    confirmButton.textContent = proposal.destructive ? "Conferma eliminazione" : "Conferma e applica";
     const cancelButton = document.createElement("button");
     cancelButton.className = "assistant-quiet-button";
     cancelButton.type = "button";
