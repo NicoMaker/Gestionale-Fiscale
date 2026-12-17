@@ -1,0 +1,47 @@
+/* Chatbot: pulsante di apertura e focus */
+#assistant-mount {
+  /* stessi colori del programma: seguono tema chiaro/scuro e «Colori» */
+  --as-grad: var(--grad, var(--accent-gradient, var(--accent)));
+  --as-on: #fff;
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 1200;
+  font-family: var(--sans);
+}
+[data-theme="dark"] #assistant-mount { --as-on: #0b0d16; }
+.assistant-launcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 22px 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--as-grad);
+  color: var(--as-on);
+  font: 650 14px/1 var(--sans);
+  cursor: pointer;
+  box-shadow: 0 12px 24px -10px var(--grad-glow, var(--accent));
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.assistant-launcher:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+.assistant-launcher svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.assistant-launcher:focus-visible,
+.assistant-panel button:focus-visible,
+.assistant-panel summary:focus-visible,
+.assistant-panel input:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+}

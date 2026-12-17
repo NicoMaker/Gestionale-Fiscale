@@ -1,0 +1,145 @@
+/* ════════════════════════════════════════════════════════════════
+   PRINT
+   ════════════════════════════════════════════════════════════════ */
+@media print {
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+  .sidebar,
+  .topbar,
+  .no-print,
+  .hamburger,
+  .sidebar-overlay {
+    display: none !important;
+  }
+  .main {
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+  .content {
+    padding: 18px !important;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    flex: none !important;
+    display: block !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  .table-wrap,
+  .cliente-preview-card,
+  .globale-preview-card,
+  .glob-cliente-card,
+  .adp-card,
+  .sint-table-wrap,
+  #sint-dettaglio,
+  .cat-section-body {
+    box-shadow: none !important;
+    border: 1px solid #ccc !important;
+  }
+  .adp-card,
+  .cat-section,
+  .cat-section-body,
+  .glob-cliente-card,
+  .periodo-pill {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .periodo-pill {
+    border: 1px solid #bbb !important;
+    background: #f9f9f9 !important;
+    color: #000 !important;
+    min-width: 120px;
+  }
+  .pp-tag {
+    color: #000 !important;
+    border-color: #bbb !important;
+  }
+  .pp-date {
+    color: #555 !important;
+  }
+  .adp-card-periodi,
+  .adp-card-periodi.periodi-mensili,
+  .glob-cliente-periodi,
+  .glob-cliente-periodi.periodi-mensili {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)) !important;
+    gap: 6px !important;
+  }
+  .riepilogo-adp-card {
+    border: 1px solid #ccc !important;
+    background: #f9f9f9 !important;
+  }
+  .glob-nav-adp,
+  .filtri-avanzati {
+    display: none !important;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   ADEMPIMENTI FILTER BUTTONS
+   ════════════════════════════════════════════════════════════════ */
+.adempimenti-buttons-section {
+  animation: fadeInDown 0.3s ease-out;
+}
+
+.adempimento-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--sans);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.adempimento-filter-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.15),
+    transparent
+  );
+  transition: left 0.5s;
+}
+
+.adempimento-filter-btn:hover::before {
+  left: 100%;
+}
+
+.adempimento-filter-btn:active {
+  transform: scale(0.98);
+}
+
+.adempimento-filter-btn.active {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: white !important;
+  box-shadow: 0 3px 10px var(--accent-glow);
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

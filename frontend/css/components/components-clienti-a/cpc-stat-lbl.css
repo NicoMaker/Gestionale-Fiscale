@@ -1,0 +1,139 @@
+.cpc-stat-lbl {
+  font-size: 11px;
+  color: var(--t2);
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-top: 3px;
+}
+
+.cpc-actions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--b0);
+  align-items: center;
+}
+
+/* ─── DATI RIFERIMENTO ───────────────────────────────────────── */
+.cpc-dati-riferimento {
+  width: 100%;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--b0);
+}
+
+.dati-ref-title {
+  font-size: 11px;
+  color: var(--t2);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.dati-ref-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 7px;
+}
+
+@media (max-width: 480px) {
+  .dati-ref-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dati-ref-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  padding: 7px 10px;
+  background: var(--s1);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--b0);
+}
+
+.dati-ref-item .ref-icon {
+  font-size: 13px;
+  opacity: 0.6;
+}
+
+.dati-ref-item .ref-label {
+  color: var(--t2);
+  min-width: 52px;
+  font-size: 11.5px;
+}
+
+.dati-ref-item .ref-value {
+  color: var(--t0);
+  font-weight: 600;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   SCADENZARIO
+   ════════════════════════════════════════════════════════════════ */
+.cat-section {
+  margin-bottom: 22px;
+}
+
+.cat-section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--s0);
+  border-radius: var(--radius) var(--radius) 0 0;
+  border: 1px solid var(--b0);
+  border-bottom: none;
+}
+
+.cat-section-icon {
+  font-size: 19px;
+}
+
+.cat-section-nome {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.cat-section-count {
+  font-size: 12.5px;
+  color: var(--t2);
+  margin-left: auto;
+  font-family: var(--mono);
+}
+
+.cat-section-body {
+  background: var(--bg);
+  border: 1px solid var(--b0);
+  border-radius: 0 0 var(--radius) var(--radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Adempimento Card */
+.adp-card {
+  background: var(--s0);
+  border: 1px solid var(--b0);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+}
+
+.adp-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--s1);
+  border-bottom: 1px solid var(--b0);
+  flex-wrap: wrap;
+}

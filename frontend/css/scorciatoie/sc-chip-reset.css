@@ -1,0 +1,145 @@
+.sc-chip-reset {
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--b1);
+  background: transparent;
+  color: var(--t2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+  white-space: nowrap;
+  height: 36px;
+}
+
+.sc-chip-reset:hover {
+  background: var(--s1);
+  color: var(--t0);
+}
+
+.sc-chip-reset-on {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-d);
+}
+
+.sc-chip-reset-on:hover {
+  background: var(--accent-d);
+  color: var(--accent);
+}
+
+.sc-filtri-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.sc-filtri-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--t2);
+  margin-right: 4px;
+}
+
+.sc-chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--b1);
+  background: var(--s1, transparent);
+  color: var(--t2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.sc-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.sc-chip-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.sc-chip-on:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  opacity: 0.9;
+}
+
+.sc-filtri-info {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--t2);
+}
+
+.sc-filtri-info strong {
+  color: var(--t0);
+}
+
+.sc-empty-filtri {
+  text-align: center;
+  padding: 50px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.sc-empty-filtri p {
+  font-size: 15px;
+  color: var(--t2);
+  margin: 0;
+}
+
+/* Dark mode — chip e search */
+[data-theme="dark"] .sc-search-input {
+  background: var(--s1) !important;
+  color: var(--t0) !important;
+  border-color: var(--b1) !important;
+}
+
+[data-theme="dark"] .sc-chip {
+  background: var(--s1);
+  border-color: var(--b1);
+  color: var(--t2);
+}
+
+[data-theme="dark"] .sc-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+[data-theme="dark"] .sc-chip-on,
+[data-theme="dark"] .sc-chip-on:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+[data-theme="dark"] .sc-chip-reset {
+  border-color: var(--b1);
+  color: var(--t2);
+}
+
+[data-theme="dark"] .sc-chip-reset:hover {
+  background: var(--s1);
+  color: var(--t0);
+}

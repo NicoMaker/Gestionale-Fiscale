@@ -1,0 +1,146 @@
+td.mono,
+.mono,
+.importo-cell {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--sans);
+  font-weight: 600;
+}
+
+/* ── Form ────────────────────────────────────────────────── */
+.input,
+.select,
+input[type="text"],
+input[type="number"],
+input[type="date"],
+input[type="email"],
+input[type="search"],
+select,
+textarea {
+  background: var(--s0);
+  border: 1px solid var(--b1);
+  border-radius: 10px;
+  color: var(--t0);
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 14px;
+  min-height: 40px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
+}
+
+textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.input:hover,
+.select:hover,
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--b2);
+}
+
+.input:focus,
+.select:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-d);
+}
+
+.form-group label,
+label.form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--t2);
+  letter-spacing: 0.01em;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.search-wrap .input {
+  padding-left: 38px;
+}
+
+/* ── Modal ───────────────────────────────────────────────── */
+.modal-overlay {
+  background: rgba(10, 12, 24, 0.5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.modal {
+  background: var(--s0);
+  border: 1px solid var(--b0);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lg);
+  max-height: min(92dvh, 900px);
+  overflow: auto;
+  animation: m26-pop 0.28s var(--ease);
+}
+
+@keyframes m26-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.modal-title {
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-actions {
+  position: sticky;
+  bottom: 0;
+  background: linear-gradient(to top, var(--s0) 70%, transparent);
+  padding-top: 14px;
+  gap: 8px;
+}
+
+/* ── Notifiche, pill, badge ──────────────────────────────── */
+.notif {
+  border-radius: 12px;
+  border: 1px solid var(--b0);
+  background: var(--s0);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(10px);
+}
+
+/* Pill e chip: rettangoli con angoli appena smussati (mai ovali) */
+.periodo-pill,
+.checkbox-pill,
+.text-only-pill {
+  border-radius: 8px !important;
+}
+
+.class-pill,
+.meta-chip,
+.flag-chip,
+.riepilogo-chip,
+.dash-stat-chip,
+.cpc-meta-chip,
+#tab-panel-aggiungi .flag-chip,
+#tab-panel-elimina .flag-chip {
+  border-radius: 6px !important;
+  font-weight: 600;
+}
+
+.empty {
+  color: var(--t3);
+  padding: 48px 16px;
+  text-align: center;
+}

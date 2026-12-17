@@ -1,0 +1,142 @@
+.sc-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--t2);
+}
+
+.sc-ico {
+  font-size: 16px;
+}
+
+.sc-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.sc-table td {
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--b0);
+  font-size: 13.5px;
+  vertical-align: top;
+}
+
+.sc-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.sc-k {
+  white-space: nowrap;
+  width: 38%;
+}
+
+.sc-or {
+  color: var(--t2);
+  font-size: 11px;
+  margin: 0 2px;
+}
+
+.sc-nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px 12px;
+  font-size: 13.5px;
+}
+
+.sc-note {
+  font-size: 12.5px;
+  color: var(--t2);
+  margin: 8px 0 0;
+}
+
+@media (max-width: 700px) {
+  .sc-grid {
+    grid-template-columns: 1fr;
+  }
+  .sc-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════ */
+/* FILTRI — ricerca + chip categoria                               */
+/* ═══════════════════════════════════════════════════════════════ */
+.sc-filtri {
+  background: var(--s0);
+  border: 1px solid var(--b0);
+  border-radius: 16px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+}
+
+.sc-filtri-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.sc-search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+}
+
+.sc-search-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 34px 9px 12px;
+  border: 1px solid var(--b1);
+  border-radius: 10px;
+  background: var(--s1, var(--s0));
+  color: var(--t0);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.sc-search-input::placeholder {
+  color: var(--t2);
+  opacity: 0.7;
+}
+
+.sc-search-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-d);
+}
+
+.sc-search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: var(--s2, var(--s1));
+  color: var(--t2);
+  font-size: 11px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background 0.15s,
+    color 0.15s;
+  font-family: inherit;
+}
+
+.sc-search-clear:hover {
+  background: var(--red-d, rgba(220, 38, 38, 0.12));
+  color: var(--red, #dc2626);
+}

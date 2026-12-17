@@ -1,0 +1,148 @@
+.adp-codice {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 700;
+  background: var(--accent-d);
+  padding: 3px 9px;
+  border-radius: var(--r-xs);
+}
+
+.adp-nome {
+  font-size: 14.5px;
+  font-weight: 700;
+  flex: 1;
+}
+
+.adp-tipo-badge {
+  font-size: 11px;
+  color: var(--t3);
+  background: var(--s2);
+  padding: 3px 9px;
+  border-radius: 10px;
+  font-family: var(--mono);
+}
+
+.adp-card-periodi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 16px;
+  align-items: flex-start;
+}
+
+.adp-card-periodi.periodi-mensili {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 10px;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   PERIODO PILL
+   ════════════════════════════════════════════════════════════════ */
+.periodo-pill {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1.5px solid var(--b1);
+  cursor: pointer;
+  transition: all 0.15s;
+  min-width: 145px;
+  flex: 1 1 145px;
+  box-sizing: border-box;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+}
+
+.periodo-pill:hover {
+  border-color: var(--accent);
+  background: var(--s0);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.periodo-pill.s-completato {
+  border-left: 4px solid var(--green);
+  background: color-mix(in srgb, var(--green) 4%, var(--s0));
+}
+
+.periodo-pill.s-in_corso {
+  border-left: 4px solid var(--yellow);
+  background: color-mix(in srgb, var(--yellow) 4%, var(--s0));
+}
+
+.periodo-pill.s-da_fare {
+  border-left: 4px solid var(--red);
+}
+
+.periodo-pill.s-n_a {
+  opacity: 0.5;
+}
+
+.pp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.pp-tag {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 900;
+  padding: 4px 10px;
+  border: 1.5px solid;
+  border-radius: 6px;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+
+.pp-stato-icon {
+  font-size: 17px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.pp-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pp-date {
+  font-size: 11px;
+  color: var(--t2);
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+
+.pp-note {
+  font-size: 11px;
+  color: var(--t2);
+  line-height: 1.3;
+}
+
+.pp-nome {
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.periodo-pill:hover::after {
+  content: "🖱️ Tasto DX = toggle";
+  position: absolute;
+  bottom: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--s1);
+  border: 1px solid var(--b1);
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-size: 10px;
+  white-space: nowrap;
+  color: var(--t2);
+  pointer-events: none;
+  z-index: 10;
+}

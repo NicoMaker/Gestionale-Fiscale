@@ -1,0 +1,148 @@
+.nav-item:hover {
+  color: var(--t0);
+  background: var(--s1);
+}
+
+.nav-item.active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-d);
+  font-weight: 600;
+}
+
+.nav-item.active .nav-icon {
+  color: var(--accent);
+}
+
+.nav-icon {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--t3);
+  transition: color var(--duration-fast);
+}
+
+.nav-item:hover .nav-icon {
+  color: var(--t1);
+}
+
+.nav-icon svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ─── ICONE EMOJI — set colorato stile "app" ──────────────────── */
+.nav-icon-emoji {
+  font-size: 17px;
+  line-height: 1;
+  font-family:
+    "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  filter: grayscale(45%) opacity(0.75);
+  transform: translateY(0.5px);
+  transition:
+    filter var(--duration-fast),
+    transform var(--duration-fast);
+}
+
+.nav-item:hover .nav-icon-emoji,
+.nav-item.active .nav-icon-emoji {
+  filter: grayscale(0%) opacity(1);
+  transform: translateY(0.5px) scale(1.05);
+}
+
+.logo-icon-emoji {
+  font-size: 19px;
+  background: var(--accent-gradient);
+  box-shadow: 0 4px 12px var(--accent-glow);
+}
+
+.nav-sep {
+  height: 1px;
+  background: var(--b0);
+  margin: 10px 20px;
+}
+
+.sidebar-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--b0);
+  font-size: 11.5px;
+  color: var(--t3);
+  font-family: var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.conn-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--t3);
+  flex-shrink: 0;
+  transition: background var(--duration-normal);
+}
+
+.conn-dot.connected {
+  background: var(--green);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--green) 55%, transparent);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+.conn-dot.disconnected {
+  background: var(--red);
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* ─── HAMBURGER ──────────────────────────────────────────────── */
+.hamburger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: var(--s1);
+  border: 1px solid var(--b0);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background var(--duration-fast),
+    border-color var(--duration-fast),
+    box-shadow var(--duration-fast);
+  padding: 0;
+}
+
+.hamburger:hover {
+  background: var(--s2);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.hamburger svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--t0);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: opacity var(--duration-fast);
+}

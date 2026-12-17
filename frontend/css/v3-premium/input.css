@@ -1,0 +1,142 @@
+.input:focus,
+.select:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  box-shadow: 0 0 0 4px var(--v3-ring);
+}
+
+/* ─── MODALE → vetro con dissolvenza e sollevamento reale ───────── */
+.modal-overlay {
+  backdrop-filter: blur(6px) saturate(120%);
+  -webkit-backdrop-filter: blur(6px) saturate(120%);
+}
+
+.modal {
+  box-shadow: var(--v3-shadow-float);
+  animation: v3-modal-in var(--duration-normal) var(--ease-spring);
+}
+
+@keyframes v3-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ─── SCROLLBAR CUSTOM (webkit) ──────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--b1);
+  border-radius: var(--r-full);
+  border: 3px solid var(--bg);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--b2);
+  background-clip: padding-box;
+}
+
+/* ─── THEME TOGGLE → cristallo con glow sull'accento attivo ─────── */
+[data-theme="dark"] .theme-toggle-pill {
+  box-shadow: 0 0 10px var(--v3-ring);
+}
+
+/* ─── SKELETON SHIMMER (per stati di caricamento, se presenti) ───── */
+.skeleton,
+.is-loading {
+  position: relative;
+  overflow: hidden;
+  background: var(--s1);
+}
+
+.skeleton::after,
+.is-loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--s0) 60%, transparent),
+    transparent
+  );
+  transform: translateX(-100%);
+  animation: v3-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes v3-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* ─── MINI-BAR → data bar con gradiente morbido ──────────────────── */
+.mini-fill {
+  background: var(--accent-gradient);
+}
+
+/* ─── FOCUS ACCESSIBILE UNIFORME ─────────────────────────────────── */
+a:focus-visible,
+button:focus-visible,
+.nav-item:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+
+/* ─── SCROLL SNAP MORBIDO SU CONTENUTO ───────────────────────────── */
+.content {
+  scroll-behavior: smooth;
+}
+
+/* ─── STAMPA: niente vetro/ribbon ────────────────────────────────── */
+@media print {
+  body::before {
+    display: none;
+  }
+  .sidebar,
+  .topbar {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   V3 — MODERNIZZAZIONE SISTEMICA
+   ───────────────────────────────────────────────────────────────
+   Le pagine dell'app (Dashboard, Clienti, Scadenzario, Vista
+   Globale, Sintesi, Adempimenti, Tipologie, Scadenze Studio, Note,
+   Cestino) condividono decine di componenti con nomi diversi ma
+   stesso ruolo (card, badge, chip, pill, avatar…). Invece di
+   ridefinire ciascuno singolarmente, questo blocco usa selettori
+   "a sottostringa" per applicare in modo coerente lo stesso
+   linguaggio visivo moderno ovunque, senza toccare l'HTML/JS.
+   ════════════════════════════════════════════════════════════════ */
+/* ─── OGNI CARD/BOX/RIQUADRO → superficie con profondità reale ──── */
+[class*="-card"]:not(.nav-item):not(.theme-toggle),
+[class*="-box"]:not(.form-group),
+.cliente-preview-card,
+.globale-preview-card {
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-xs), var(--v3-shadow-inset);
+  transition:
+    transform var(--duration-normal) var(--ease-out),
+    box-shadow var(--duration-normal) var(--ease-out),
+    border-color var(--duration-normal) ease;
+}

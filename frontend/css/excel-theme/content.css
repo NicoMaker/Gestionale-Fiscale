@@ -1,0 +1,147 @@
+/* ════════════════════════════════════════════════════════════════
+   EXCEL-THEME.CSS — Identità "Foglio di calcolo"
+   ───────────────────────────────────────────────────────────────
+   Estende a TUTTA l'app (non solo alla vista Globale) il linguaggio
+   visivo di un vero foglio elettronico: griglia sottile ovunque,
+   intestazioni "congelate", numeri monospace allineati a destra,
+   tab dei fogli al posto della sidebar-nav, barra della formula al
+   posto della topbar, "maniglia di riempimento" verde sui campi
+   attivi. Caricato per ultimo: vince sulle regole equivalenti nei
+   fogli precedenti senza bisogno di !important diffusi.
+   ════════════════════════════════════════════════════════════════ */
+/* ─── SFONDO A GRIGLIA (carta millimetrata) ──────────────────── */
+.content {
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      var(--b0) 0,
+      var(--b0) 1px,
+      transparent 1px,
+      transparent 132px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      var(--b0) 0,
+      var(--b0) 1px,
+      transparent 1px,
+      transparent 28px
+    );
+  background-attachment: local;
+  opacity: 1;
+}
+
+/* ─── SIDEBAR → TAB DEI FOGLI ─────────────────────────────────── */
+.nav-item {
+  border-radius: var(--r-xs) var(--r-xs) 0 0;
+  border-left: none;
+  border: 1px solid transparent;
+  margin: 0 8px;
+}
+
+.nav-item:hover {
+  border-color: var(--b0);
+}
+
+.nav-item.active {
+  background: var(--s1);
+  border-color: var(--b0);
+  box-shadow: 0 -2px 0 var(--accent) inset;
+}
+
+.nav-item.active .nav-icon,
+.nav-item.active .nav-icon-emoji {
+  color: var(--accent);
+}
+
+.nav-sep {
+  background: var(--b1);
+}
+
+/* ─── TOPBAR → BARRA DELLA FORMULA ───────────────────────────── */
+.topbar {
+  border-bottom: 2px solid var(--b1);
+  background: var(--s0);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.topbar-title {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topbar-title-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--accent);
+  border: 1px solid var(--b1);
+  border-radius: var(--r-xs);
+  padding: 3px 7px;
+  background: var(--s1);
+  flex-shrink: 0;
+}
+
+/* ─── PULSANTI → TOOLBAR ─────────────────────────────────────── */
+.btn {
+  border-radius: var(--r-xs);
+}
+
+.btn-primary {
+  background: var(--accent);
+  box-shadow: none;
+  border: 1px solid var(--accent-hov);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hov);
+  box-shadow: none;
+  transform: none;
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent);
+}
+
+/* ─── CARD / STAT-CARD → CELLA CON RIFERIMENTO ───────────────── */
+.stat-card,
+.card,
+.cliente-riepilogo-box {
+  border-radius: var(--r-xs);
+  border-color: var(--b0);
+}
+
+.stat-card {
+  position: relative;
+}
+
+.stat-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+
+.stat-card:hover::after {
+  opacity: 1;
+}
+
+.stat-value {
+  letter-spacing: -0.01em;
+}
+
+/* ─── TABELLE → GRIGLIA VERA OVUNQUE ─────────────────────────── */
+.table-wrap {
+  border-radius: var(--r-xs);
+}

@@ -1,0 +1,117 @@
+.empty-state-icon svg {
+  width: 28px;
+  height: 28px;
+  stroke: var(--t3);
+  fill: none;
+  stroke-width: 1.5;
+}
+
+.empty-state-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--t1);
+  margin-bottom: 6px;
+}
+
+.empty-state-desc {
+  font-size: 13.5px;
+  max-width: 320px;
+  line-height: 1.5;
+}
+
+/* ─── LOADING SKELETON ───────────────────────────────────────── */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--s1) 25%,
+    var(--s2) 50%,
+    var(--s1) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+  border-radius: var(--r-xs);
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* ─── TABLE ROW HOVER ────────────────────────────────────────── */
+tr.clickable:hover td {
+  background: var(--accent-d);
+}
+
+tbody tr {
+  transition: background var(--duration-fast);
+}
+
+/* ─── MODAL ACTIONS ──────────────────────────────────────────── */
+.modal-actions {
+  gap: 12px;
+}
+
+/* ─── DET HEADER ─────────────────────────────────────────────── */
+.det-header {
+  background: var(--s1);
+  border-radius: var(--radius);
+  transition: box-shadow var(--duration-normal);
+}
+
+.det-header:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+/* ─── PROG BAR ───────────────────────────────────────────────── */
+.prog-bar {
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--s2);
+}
+
+.prog-fill {
+  border-radius: var(--r-full);
+  transition: width var(--duration-slow) var(--ease-out);
+}
+
+/* ─── CAT BADGE ──────────────────────────────────────────────── */
+.cat-mini-badge {
+  border-radius: var(--r-xs);
+  font-weight: 600;
+}
+
+/* ─── REDUCED MOTION ─────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .content {
+    animation: none;
+  }
+}
+
+/* ─── PRINT ──────────────────────────────────────────────────── */
+@media print {
+  .sidebar,
+  .topbar,
+  .notif-container,
+  .sidebar-overlay,
+  .hamburger {
+    display: none !important;
+  }
+  .main {
+    width: 100%;
+  }
+  .content {
+    padding: 0;
+    animation: none;
+  }
+}

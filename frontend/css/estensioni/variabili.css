@@ -1,0 +1,143 @@
+/* ═══════════════════════════════════════════════════════════════
+   ESTENSIONI — colori di stato fissi, tasti colorati, Home,
+   Leggenda, Paletta e nuove sezioni del pannello Personalizza.
+   Caricato per ultimo (prima di personalizza.css): usa solo i token,
+   quindi segue tema chiaro/scuro e le tue personalizzazioni.
+   ═══════════════════════════════════════════════════════════════ */
+/* ─── 1. COLORI DI STATO: il BLU ──────────────────────────────
+   Verde / rosso / giallo / arancio / viola erano già fissi (non
+   dipendono dal tema). Il "parziale" usava invece l'accento, che
+   cambia con il tema (con Pera o Mela diventava verde!). Ora ha il
+   suo blu, uguale in tutti i temi. */
+:root {
+  --blue: #2563eb;
+  --blue-d: color-mix(in srgb, var(--blue) 12%, transparent);
+  --blue-b: color-mix(in srgb, var(--blue) 26%, transparent);
+}
+
+html[data-theme="dark"] {
+  --blue: #60a5fa;
+}
+
+/* ─── 2. TASTI (kbd) COLORATI COME IL TEMA ────────────────────
+   Ogni tasto mostrato nelle guide, nella ricerca, nei pannelli e
+   nei suggerimenti prende accento e sfondo dal tema attivo. */
+html kbd,
+html .kb-trigger kbd,
+html .kb-guida kbd,
+html .kb-hint kbd,
+html .cmdk kbd,
+html .cmdk-trigger kbd,
+html .pz-keys kbd,
+html .pz-num,
+html .sc-page kbd,
+html .gf-card kbd {
+  background: var(--accent-d);
+  border-color: var(--accent-b);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+html .cmdk-esc,
+html .kb-x {
+  color: var(--accent);
+}
+
+/* ─── 3. PULSANTI IN ALTO: Home e Colori ──────────────────────── */
+.gf-home {
+  font-weight: 700;
+}
+
+.gf-home:hover {
+  background: var(--accent-d);
+}
+
+@media (max-width: 700px) {
+  .gf-home span {
+    display: none;
+  }
+}
+
+/* ─── 4. PANNELLO PERSONALIZZA: nuove parti ───────────────────── */
+.pz-head-btns {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.pz-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 18px;
+  border-bottom: 1px solid var(--b0);
+  background: var(--s0);
+}
+
+.pz-nav button {
+  appearance: none;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--t1);
+  background: var(--s1);
+  border: 1px solid var(--b0);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.pz-nav button:hover,
+.pz-nav button:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-d);
+}
+
+.pz-sec {
+  scroll-margin-top: 6px;
+}
+
+.pz-cr {
+  display: block;
+  margin-top: 1px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.pz-cr.ok {
+  color: var(--green);
+}
+
+.pz-cr.bad {
+  color: var(--red);
+}
+
+.pz-row select {
+  max-width: 210px;
+}
+
+.pz-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pz-presets {
+  max-height: none;
+}
+
+/* ─── 5. LEGGENDA E PALETTA ───────────────────────────────────── */
+.gf-ov {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: color-mix(in srgb, var(--t0) 38%, transparent);
+  backdrop-filter: blur(3px);
+}
+
+.gf-ov[hidden] {
+  display: none;
+}

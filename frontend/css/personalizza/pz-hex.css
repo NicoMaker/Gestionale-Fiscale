@@ -1,0 +1,143 @@
+@media (max-width: 520px) {
+  .pz-panel {
+    width: 100%;
+    border-left: 0;
+  }
+  .pz-presets {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Campo codice colore (#rrggbb) ─────────────────────────── */
+.pz-hex {
+  flex: none;
+  width: 84px;
+  padding: 5px 7px;
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 12px;
+  color: var(--t0);
+  background: var(--s1);
+  border: 1px solid var(--b1);
+  border-radius: var(--r-xs);
+  text-transform: lowercase;
+}
+
+.pz-hex:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.pz-hex.pz-bad {
+  border-color: var(--red);
+  background: var(--red-d);
+}
+
+/* ── Numero scorciatoia sui temi pronti ────────────────────── */
+.pz-preset {
+  position: relative;
+}
+
+.pz-preset-name {
+  flex: 1;
+}
+
+.pz-num {
+  flex: none;
+  min-width: 18px;
+  padding: 1px 5px;
+  font: inherit;
+  font-size: 11px;
+  text-align: center;
+  color: var(--t2);
+  background: var(--s0);
+  border: 1px solid var(--b1);
+  border-bottom-width: 2px;
+  border-radius: var(--r-xs);
+}
+
+/* ── Promemoria comandi da tastiera ────────────────────────── */
+.pz-keys {
+  border-top: 1px solid var(--b0);
+  padding: 10px 18px;
+  font-size: 12.5px;
+}
+
+.pz-keys summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--t1);
+}
+
+.pz-keys[open] {
+  max-height: 38vh;
+  overflow-y: auto;
+}
+
+.pz-keys table {
+  width: 100%;
+  margin: 8px 0 10px;
+  border-collapse: collapse;
+}
+
+.pz-keys td {
+  padding: 4px 6px 4px 0;
+  border: 0;
+  vertical-align: top;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--t1);
+  background: none;
+}
+
+.pz-keys td:first-child {
+  white-space: nowrap;
+}
+
+.pz-keys kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  font: inherit;
+  font-size: 11px;
+  color: var(--t0);
+  background: var(--s1);
+  border: 1px solid var(--b1);
+  border-bottom-width: 2px;
+  border-radius: var(--r-xs);
+}
+
+.pz-or {
+  font-size: 11px;
+  color: var(--t3);
+}
+
+/* ── Messaggio di stato (letto anche dagli screen reader) ──── */
+.pz-status {
+  min-height: 0;
+  padding: 0 18px;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.pz-status:not(:empty) {
+  padding-top: 8px;
+  min-height: 1em;
+}
+
+/* ── Sottotitolo nella guida tasti (?) ─────────────────────── */
+.kb-sub {
+  margin: 12px 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--t1);
+}
+
+/* ═══ Controllo rapido del testo: A− / 100% / A+ ═══ */
+.gf-az {
+  display: inline-flex;
+  flex: none;
+  align-items: stretch;
+  border: 1px solid var(--b1);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--s1);
+}

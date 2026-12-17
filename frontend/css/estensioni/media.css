@@ -1,0 +1,18 @@
+@media (max-width: 560px) {
+  .gf-grid {
+    grid-template-columns: 1fr;
+  }
+  .gf-leg .gf-sample {
+    width: auto;
+  }
+  .gf-head {
+    flex-wrap: wrap;
+  }
+}
+
+@media print {
+  .gf-ov,
+  .gf-home {
+    display: none !important;
+  }
+}

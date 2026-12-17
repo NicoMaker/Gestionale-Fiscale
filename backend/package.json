@@ -15,7 +15,6 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "ai": "^7.1.10",
     "cors": "^2.8.6",
     "express": "^5.2.1",
     "node-cron": "^4.2.1",

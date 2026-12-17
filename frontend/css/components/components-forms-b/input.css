@@ -1,0 +1,141 @@
+/* ════════════════════════════════════════════════════════════════
+   FIX DEFINITIVO PER FORM E INPUT IN TEMA SCURO
+   ════════════════════════════════════════════════════════════════ */
+/* Tutti gli input, select, textarea in tema scuro */
+[data-theme="dark"] .input,
+[data-theme="dark"] .select,
+[data-theme="dark"] input[type="text"],
+[data-theme="dark"] input[type="number"],
+[data-theme="dark"] input[type="date"],
+[data-theme="dark"] input[type="email"],
+[data-theme="dark"] input[type="tel"],
+[data-theme="dark"] input[type="search"],
+[data-theme="dark"] input:not([type]),
+[data-theme="dark"] select,
+[data-theme="dark"] textarea,
+[data-theme="dark"] .ss-trigger,
+[data-theme="dark"] .select-search-input {
+  background: var(--s1) !important;
+  color: var(--t0) !important;
+  border-color: var(--b1) !important;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+/* Focus in tema scuro */
+[data-theme="dark"] .input:focus,
+[data-theme="dark"] .select:focus,
+[data-theme="dark"] input[type="text"]:focus,
+[data-theme="dark"] input[type="number"]:focus,
+[data-theme="dark"] input[type="date"]:focus,
+[data-theme="dark"] input[type="email"]:focus,
+[data-theme="dark"] input[type="tel"]:focus,
+[data-theme="dark"] input[type="search"]:focus,
+[data-theme="dark"] select:focus,
+[data-theme="dark"] textarea:focus,
+[data-theme="dark"] .ss-trigger:focus,
+[data-theme="dark"] .select-search-input:focus {
+  border-color: var(--accent) !important;
+  background: var(--s0) !important;
+  box-shadow: 0 0 0 3px var(--accent-glow) !important;
+  outline: none !important;
+}
+
+/* Placeholder in tema scuro */
+[data-theme="dark"] .input::placeholder,
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder,
+[data-theme="dark"] .select-search-input::placeholder {
+  color: var(--t3) !important;
+  opacity: 0.8 !important;
+}
+
+/* Input nei modali in tema scuro - forzatura extra */
+[data-theme="dark"] .modal .input,
+[data-theme="dark"] .modal .select,
+[data-theme="dark"] .modal input[type="text"],
+[data-theme="dark"] .modal input[type="number"],
+[data-theme="dark"] .modal input[type="date"],
+[data-theme="dark"] .modal input[type="email"],
+[data-theme="dark"] .modal input[type="tel"],
+[data-theme="dark"] .modal select,
+[data-theme="dark"] .modal textarea,
+[data-theme="dark"] .modal .ss-trigger,
+[data-theme="dark"] .modal .select-search-input {
+  background: var(--s2) !important;
+  color: var(--t0) !important;
+  border-color: var(--b1) !important;
+}
+
+[data-theme="dark"] .modal .input:focus,
+[data-theme="dark"] .modal .select:focus,
+[data-theme="dark"] .modal input:focus,
+[data-theme="dark"] .modal select:focus,
+[data-theme="dark"] .modal textarea:focus {
+  border-color: var(--accent) !important;
+  background: var(--s1) !important;
+  box-shadow: 0 0 0 3px var(--accent-glow) !important;
+}
+
+/* Input di ricerca e filtri in tema scuro */
+[data-theme="dark"] .search-wrap .input,
+[data-theme="dark"] .search-wrap input {
+  background: var(--s1) !important;
+  color: var(--t0) !important;
+  border-color: var(--b1) !important;
+}
+
+[data-theme="dark"] .search-wrap .input:focus,
+[data-theme="dark"] .search-wrap input:focus {
+  border-color: var(--accent) !important;
+  background: var(--s0) !important;
+}
+
+/* Input nelle flag-chip in tema scuro */
+[data-theme="dark"] .flag-chip {
+  background: var(--s1) !important;
+  border-color: var(--b1) !important;
+  color: var(--t0) !important;
+}
+
+[data-theme="dark"] .flag-chip:hover {
+  background: var(--s2) !important;
+  border-color: var(--accent) !important;
+}
+
+[data-theme="dark"] .flag-chip input[type="checkbox"],
+[data-theme="dark"] .flag-chip input[type="radio"] {
+  accent-color: var(--accent) !important;
+}
+
+[data-theme="dark"] .flag-chip span {
+  color: var(--t0) !important;
+}
+
+/* Select dropdown in tema scuro */
+[data-theme="dark"] select option {
+  background: var(--s1) !important;
+  color: var(--t0) !important;
+}
+
+/* Form group label in tema scuro */
+[data-theme="dark"] .form-group label {
+  color: var(--t2) !important;
+}
+
+/* Input nei form group in tema scuro - FORZATURA EXTRA */
+[data-theme="dark"] .form-group .input,
+[data-theme="dark"] .form-group .select,
+[data-theme="dark"] .form-group input[type="text"],
+[data-theme="dark"] .form-group input[type="number"],
+[data-theme="dark"] .form-group input[type="date"],
+[data-theme="dark"] .form-group input[type="email"],
+[data-theme="dark"] .form-group input[type="tel"],
+[data-theme="dark"] .form-group select,
+[data-theme="dark"] .form-group textarea {
+  background: var(--s2) !important;
+  color: var(--t0) !important;
+  border-color: var(--b1) !important;
+}

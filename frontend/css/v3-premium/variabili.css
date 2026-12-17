@@ -1,0 +1,140 @@
+/* ════════════════════════════════════════════════════════════════
+   V3-PREMIUM.CSS — "Ledger Pro"
+   ───────────────────────────────────────────────────────────────
+   Terzo strato evolutivo dell'identità "Ledger / Foglio di calcolo".
+   Non riscrive la logica JS né la struttura HTML: aggiunge densità
+   visiva, profondità reale (vetro, luce, ombre stratificate),
+   un vero "ribbon" in stile Excel sopra la topbar, tab dei fogli
+   con sottolineatura animata, celle attive con glow morbido,
+   scrollbar custom, skeleton shimmer per i caricamenti e una
+   palette d'accento più ricca (smeraldo + ottone) mantenendo la
+   coerenza con i token esistenti. Caricato per ultimo: vince senza
+   bisogno di !important diffusi.
+   ════════════════════════════════════════════════════════════════ */
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
+
+:root {
+  /* Accenti raffinati v3 — smeraldo scrivania + ottone caldo */
+  --v3-emerald: #0f6e4f;
+  --v3-emerald-d: rgba(15, 110, 79, 0.1);
+  --v3-brass: #b3811b;
+  --v3-ring: rgba(30, 58, 95, 0.16);
+
+  /* Superfici vetro più marcate */
+  --v3-glass: rgba(255, 255, 255, 0.62);
+  --v3-glass-border: rgba(255, 255, 255, 0.55);
+  --v3-ribbon-h: 6px;
+
+  /* Ombre stratificate (più cinema, meno flat) */
+  --v3-shadow-float:
+    0 1px 1px rgba(28, 25, 19, 0.04), 0 8px 24px -8px rgba(28, 25, 19, 0.18),
+    0 24px 48px -24px rgba(28, 25, 19, 0.22);
+  --v3-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+[data-theme="dark"] {
+  --v3-emerald: #4cae7f;
+  --v3-emerald-d: rgba(76, 174, 127, 0.14);
+  --v3-brass: #d4a24c;
+  --v3-ring: rgba(212, 162, 76, 0.22);
+  --v3-glass: rgba(26, 31, 41, 0.66);
+  --v3-glass-border: rgba(255, 255, 255, 0.08);
+  --v3-shadow-float:
+    0 1px 1px rgba(0, 0, 0, 0.3), 0 8px 24px -8px rgba(0, 0, 0, 0.45),
+    0 24px 56px -24px rgba(0, 0, 0, 0.55);
+  --v3-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ─── RIBBON — barra superiore in stile Excel, sopra la topbar ──── */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--v3-ribbon-h);
+  z-index: 60;
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    var(--v3-emerald) 33%,
+    var(--v3-brass) 66%,
+    var(--accent) 100%
+  );
+  background-size: 200% 100%;
+  animation: v3-ribbon-flow 18s linear infinite;
+}
+
+@keyframes v3-ribbon-flow {
+  0% {
+    background-position: 0% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+}
+
+/* ─── SIDEBAR → vetro reale con profondità ───────────────────── */
+.sidebar {
+  background: var(--v3-glass);
+  backdrop-filter: saturate(140%) blur(20px);
+  -webkit-backdrop-filter: saturate(140%) blur(20px);
+  border-right: 1px solid var(--v3-glass-border);
+  box-shadow: 4px 0 24px -12px rgba(28, 25, 19, 0.12);
+}
+
+.logo-icon {
+  box-shadow: var(--v3-shadow-inset);
+}
+
+/* Tab dei fogli → sottolineatura animata invece del box statico */
+.nav-item {
+  position: relative;
+  overflow: hidden;
+}
+
+.nav-item::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: var(--r-full);
+  background: var(--accent-gradient);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--duration-normal) var(--ease-out);
+}
+
+.nav-item:hover::before {
+  transform: scaleX(0.4);
+}
+
+.nav-item.active {
+  background: linear-gradient(180deg, var(--accent-d), transparent 70%);
+  box-shadow: none;
+}
+
+.nav-item.active::before {
+  transform: scaleX(1);
+}
+
+.nav-item.active .nav-icon-emoji,
+.nav-item.active .nav-label {
+  transform: translateX(1px);
+}
+
+.nav-label {
+  transition: transform var(--duration-fast) var(--ease-out);
+}

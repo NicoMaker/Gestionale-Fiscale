@@ -17,48 +17,127 @@
     />
     <script src="/socket.io/socket.io.js"></script>
     <!-- CSS — design tokens e variabili -->
-    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/tokens/variabili.css" />
+    <link rel="stylesheet" href="css/tokens/variabili-2.css" />
+    <link rel="stylesheet" href="css/tokens/theme-toggle-pill.css" />
     <!-- CSS — layout (sidebar, main) -->
-    <link rel="stylesheet" href="css/layout/layout.css" />
+    <link rel="stylesheet" href="css/layout/layout/base.css" />
+    <link rel="stylesheet" href="css/layout/layout/nav-item.css" />
+    <link rel="stylesheet" href="css/layout/layout/sidebar-overlay.css" />
     <!-- CSS — layout responsive (collapsed, mobile) -->
-    <link rel="stylesheet" href="css/layout/layout-responsive.css" />
+    <link rel="stylesheet" href="css/layout/layout-responsive/btn.css" />
+    <link rel="stylesheet" href="css/layout/layout-responsive/btn-danger.css" />
     <!-- CSS — componenti base (btn, form, tabella, badges, stats) -->
-    <link rel="stylesheet" href="css/components/components-base.css" />
+    <link rel="stylesheet" href="css/components/components-base/input.css" />
+    <link rel="stylesheet" href="css/components/components-base/col-classificazione.css" />
+    <link rel="stylesheet" href="css/components/components-base/stats-grid.css" />
+    <link rel="stylesheet" href="css/components/components-base/base.css" />
+    <link rel="stylesheet" href="css/components/components-base/badge-per.css" />
     <!-- CSS — componenti clienti (mini-bar, avatar, card, scadenzario) -->
-    <link rel="stylesheet" href="css/components/components-clienti-a.css" />
+    <link rel="stylesheet" href="css/components/components-clienti-a/mini-bar.css" />
+    <link rel="stylesheet" href="css/components/components-clienti-a/class-pill.css" />
+    <link rel="stylesheet" href="css/components/components-clienti-a/cpc-stat-lbl.css" />
+    <link rel="stylesheet" href="css/components/components-clienti-a/adp-codice.css" />
+    <link rel="stylesheet" href="css/components/components-clienti-a/pp-cont-labels.css" />
     <!-- CSS — componenti clienti (adempimenti def, globale, dashboard, riepilogo) -->
-    <link rel="stylesheet" href="css/components/components-clienti-b.css" />
+    <link rel="stylesheet" href="css/components/components-clienti-b/adp-def-grid-flat.css" />
+    <link rel="stylesheet" href="css/components/components-clienti-b/gpc-stat-btn.css" />
+    <link rel="stylesheet" href="css/components/components-clienti-b/dash-adp-card.css" />
+    <link rel="stylesheet" href="css/components/components-clienti-b/riepilogo-cat-block.css" />
     <!-- CSS — modal e overlay -->
-    <link rel="stylesheet" href="css/components/components-modals-a.css" />
+    <link rel="stylesheet" href="css/components/components-modals-a/modal-overlay.css" />
+    <link rel="stylesheet" href="css/components/components-modals-a/det-class-num.css" />
+    <link rel="stylesheet" href="css/components/components-modals-a/notif-container.css" />
+    <link rel="stylesheet" href="css/components/components-modals-a/tp-card-title.css" />
+    <link rel="stylesheet" href="css/components/components-modals-a/ss-trigger.css" />
     <!-- CSS — modal secondarie (avatar, print, filtri, tipologie) -->
-    <link rel="stylesheet" href="css/components/components-modals-b.css" />
+    <link rel="stylesheet" href="css/components/components-modals-b/cliente-avatar-sm.css" />
+    <link rel="stylesheet" href="css/components/components-modals-b/adempimenti-buttons-section.css" />
+    <link rel="stylesheet" href="css/components/components-modals-b/tip-filtro-panel.css" />
+    <link rel="stylesheet" href="css/components/components-modals-b/tip-chip-label.css" />
     <!-- CSS — form, checkbox, dark-mode fix, bottom-nav -->
-    <link rel="stylesheet" href="css/components/components-forms-a.css" />
+    <link rel="stylesheet" href="css/components/components-forms-a/modal.css" />
+    <link rel="stylesheet" href="css/components/components-forms-a/clienti-bulk-row.css" />
     <!-- CSS — bottoni applica/elimina/seleziona modali -->
-    <link rel="stylesheet" href="css/components/components-forms-b.css" />
+    <link rel="stylesheet" href="css/components/components-forms-b/input.css" />
+    <link rel="stylesheet" href="css/components/components-forms-b/form-group.css" />
+    <link rel="stylesheet" href="css/components/components-forms-b/tab-panel-elimina.css" />
+    <link rel="stylesheet" href="css/components/components-forms-b/btn-esegui-applica.css" />
     <!-- CSS — sintesi adempimenti (matrice) -->
-    <link rel="stylesheet" href="css/sintesi.css" />
+    <link rel="stylesheet" href="css/sintesi/sint-legend.css" />
+    <link rel="stylesheet" href="css/sintesi/sint-td-cliente.css" />
+    <link rel="stylesheet" href="css/sintesi/sint-dett-head.css" />
+    <link rel="stylesheet" href="css/sintesi/sint-filtro-cliente.css" />
+    <link rel="stylesheet" href="css/sintesi/sint-filtro-cliente-2.css" />
     <!-- CSS — modernizzazione globale -->
-    <link rel="stylesheet" href="css/modern.css" />
+    <link rel="stylesheet" href="css/modern/content.css" />
+    <link rel="stylesheet" href="css/modern/empty-state-icon.css" />
     <!-- CSS — rifiniture identità "ledger" (tipografia editoriale, texture, dettagli) -->
-    <link rel="stylesheet" href="css/polish.css" />
-    <link rel="stylesheet" href="css/globale-excel.css" />
-    <link rel="stylesheet" href="css/excel-theme.css" />
+    <link rel="stylesheet" href="css/polish/content.css" />
+    <link rel="stylesheet" href="css/polish/checkbox-pill.css" />
+    <link rel="stylesheet" href="css/globale-excel/gxlv-scroll.css" />
+    <link rel="stylesheet" href="css/globale-excel/media.css" />
+    <link rel="stylesheet" href="css/excel-theme/content.css" />
+    <link rel="stylesheet" href="css/excel-theme/base.css" />
     <!-- CSS — v3: "Ledger Pro", vetro, profondità, micro-interazioni -->
-    <link rel="stylesheet" href="css/v3-premium.css" />
+    <link rel="stylesheet" href="css/v3-premium/variabili.css" />
+    <link rel="stylesheet" href="css/v3-premium/topbar.css" />
+    <link rel="stylesheet" href="css/v3-premium/input.css" />
+    <link rel="stylesheet" href="css/v3-premium/nav-item.css" />
+    <link rel="stylesheet" href="css/v3-premium/search-box.css" />
+    <link rel="stylesheet" href="css/v3-premium/sint-legend-dot.css" />
     <!-- CSS — Modern 2026: design system finale -->
-    <link rel="stylesheet" href="css/modern-2026.css" />
-    <link rel="stylesheet" href="css/aurora.css" />
-    <link rel="stylesheet" href="css/shortcuts.css" />
-    <link rel="stylesheet" href="css/scorciatoie.css" />
-    <link rel="stylesheet" href="css/estensioni.css" />
-    <link rel="stylesheet" href="css/personalizza.css" />
+    <link rel="stylesheet" href="css/modern-2026/variabili.css" />
+    <link rel="stylesheet" href="css/modern-2026/logo.css" />
+    <link rel="stylesheet" href="css/modern-2026/btn.css" />
+    <link rel="stylesheet" href="css/modern-2026/mono.css" />
+    <link rel="stylesheet" href="css/modern-2026/bottom-nav.css" />
+    <link rel="stylesheet" href="css/modern-2026/st-todo.css" />
+    <link rel="stylesheet" href="css/aurora/variabili.css" />
+    <link rel="stylesheet" href="css/aurora/stat-card.css" />
+    <link rel="stylesheet" href="css/aurora/prog-fill.css" />
+    <link rel="stylesheet" href="css/aurora/cmdk-head.css" />
+    <link rel="stylesheet" href="css/shortcuts/kb-trigger.css" />
+    <link rel="stylesheet" href="css/shortcuts/kb-guida.css" />
+    <link rel="stylesheet" href="css/scorciatoie/topbar-stack.css" />
+    <link rel="stylesheet" href="css/scorciatoie/sc-card.css" />
+    <link rel="stylesheet" href="css/scorciatoie/sc-chip-reset.css" />
+    <link rel="stylesheet" href="css/scorciatoie/sc-chip-reset-on.css" />
+    <link rel="stylesheet" href="css/estensioni/variabili.css" />
+    <link rel="stylesheet" href="css/estensioni/gf-card.css" />
+    <link rel="stylesheet" href="css/estensioni/gf-reg.css" />
+    <link rel="stylesheet" href="css/estensioni/media.css" />
+    <link rel="stylesheet" href="css/personalizza/pz-panel.css" />
+    <link rel="stylesheet" href="css/personalizza/pz-row.css" />
+    <link rel="stylesheet" href="css/personalizza/pz-hex.css" />
+    <link rel="stylesheet" href="css/personalizza/gf-az.css" />
     <link rel="stylesheet" href="css/print-pagenum.css" />
-    <link rel="stylesheet" href="css/assistant.css" />
+    <link rel="stylesheet" href="css/assistant/pulsante.css" />
+    <link rel="stylesheet" href="css/assistant/finestra.css" />
+    <link rel="stylesheet" href="css/assistant/messaggi.css" />
+    <link rel="stylesheet" href="css/assistant/risultati.css" />
+    <link rel="stylesheet" href="css/assistant/adattivo.css" />
     <!-- Tema personalizzato: applicato subito per evitare il lampeggio -->
-    <script src="js/modules/core/temi-extra.js"></script>
-    <script src="js/modules/core/testo.js"></script>
-    <script src="js/modules/core/personalizza.js"></script>
+    <script src="js/modules/core/temi-extra/temi-extra-dati1.js"></script>
+    <script src="js/modules/core/temi-extra/temi-extra-dati2.js"></script>
+    <script src="js/modules/core/temi-extra/temi-extra-dati3.js"></script>
+    <script src="js/modules/core/testo/testo-style-id.js"></script>
+    <script src="js/modules/core/testo/testo-attiva.js"></script>
+    <script src="js/modules/core/personalizza/personalizza-carica-font.js"></script>
+    <script src="js/modules/core/personalizza/personalizza-presetsdati2.js"></script>
+    <script src="js/modules/core/personalizza/personalizza-mescola-hex.js"></script>
+    <script src="js/modules/core/personalizza/personalizza-blocco-tema.js"></script>
+    <script src="js/modules/core/personalizza/personalizza-build-css.js"></script>
+    <script src="js/modules/core/personalizza/personalizza-applica.js"></script>
+    <script src="js/modules/core/personalizza/personalizza-costruisci-pannello-parte2.js"></script>
+    <script src="js/modules/core/personalizza/personalizza-sincronizza.js"></script>
+    <script src="js/modules/core/personalizza/personalizza-on-input.js"></script>
+    <script src="js/modules/core/personalizza/personalizza-on-click.js"></script>
+    <script src="js/modules/core/personalizza/personalizza-tema-relativo.js"></script>
+    <script src="js/modules/core/personalizza/personalizza-misure-def.js"></script>
+    <script src="js/modules/core/personalizza/personalizza-tasti.js"></script>
+    <script src="js/modules/core/personalizza/personalizza-fmt-mis.js"></script>
+    <script src="js/modules/core/personalizza/avvio.js"></script>
 
     <link
       rel="icon"
@@ -1666,63 +1745,184 @@
     <script src="js/modules/core/constants.js"></script>
     <script src="js/modules/core/state.js"></script>
     <!-- ex utils.js: diviso in file dedicati per responsabilità -->
-    <script src="js/modules/core/format.js"></script>
+    <script src="js/modules/core/format/parse-numero-italiano.js"></script>
+    <script src="js/modules/core/format/setup-decimal-input.js"></script>
+    <script src="js/modules/core/format/colora-input-importo.js"></script>
     <script src="js/modules/core/adempimenti-pill.js"></script>
-    <script src="js/modules/core/cliente-display.js"></script>
+    <script src="js/modules/core/cliente-display/get-avatar.js"></script>
+    <script src="js/modules/core/cliente-display/get-periodo-short.js"></script>
     <script src="js/modules/core/ui.js"></script>
     <script src="js/modules/core/app-actions.js"></script>
-    <script src="js/modules/core/date-utils.js"></script>
-    <script src="js/modules/core/field-history.js"></script>
+    <script src="js/modules/core/date-utils/formatta-data-italiana.js"></script>
+    <script src="js/modules/core/date-utils/formatta-input-data.js"></script>
+    <script src="js/modules/core/date-utils/crea-date-picker-funzioni1.js"></script>
+    <script src="js/modules/core/date-utils/crea-date-picker-funzioni2.js"></script>
+    <script src="js/modules/core/date-utils/crea-date-picker-parte1.js"></script>
+    <script src="js/modules/core/date-utils/crea-date-picker.js"></script>
+    <script src="js/modules/core/field-history/field-history-save.js"></script>
+    <script src="js/modules/core/field-history/field-history-inject-buttons.js"></script>
+    <script src="js/modules/core/field-history/field-history-on-keydown.js"></script>
     <script src="js/modules/core/theme.js"></script>
     <!-- ex renderers.js: un file per funzionalità -->
     <script src="js/modules/components/oggi.js"></script>
     <script src="js/modules/components/format-display.js"></script>
     <script src="js/modules/components/importo-cell.js"></script>
-    <script src="js/modules/components/pill.js"></script>
+    <script src="js/modules/components/pill/get-pill-color.js"></script>
+    <script src="js/modules/components/pill/render-periodo-pill.js"></script>
+    <script src="js/modules/components/pill/build-rate-label.js"></script>
     <script src="js/modules/components/cliente-box.js"></script>
     <!-- dashboard -->
-    <script src="js/modules/pages/dashboard/render.js"></script>
-    <script src="js/modules/pages/dashboard/applica-modal.js"></script>
-    <script src="js/modules/pages/dashboard/applica-azioni.js"></script>
+    <script src="js/modules/pages/dashboard/render/aggiorna-dash-panel-visibility.js"></script>
+    <script src="js/modules/pages/dashboard/render/cliente-passa-filtro-tipologie-dashboard.js"></script>
+    <script src="js/modules/pages/dashboard/render/update-dashboard-content.js"></script>
+    <script src="js/modules/pages/dashboard/render/dash-tip-filtro-panel-open.js"></script>
+    <script src="js/modules/pages/dashboard/applica-modal/build-dashboard-shell.js"></script>
+    <script src="js/modules/pages/dashboard/applica-modal/render-clienti-senza-adempimenti.js"></script>
+    <script src="js/modules/pages/dashboard/applica-modal/set-applica-modalita.js"></script>
+    <script src="js/modules/pages/dashboard/applica-modal/open-applica-adempimenti.js"></script>
+    <script src="js/modules/pages/dashboard/applica-modal/render-applica-tip-filtro-panel.js"></script>
+    <script src="js/modules/pages/dashboard/applica-modal/aggiorna-adp-seleziona-tutti-btn.js"></script>
+    <script src="js/modules/pages/dashboard/applica-azioni/render-applica-clienti-list.js"></script>
+    <script src="js/modules/pages/dashboard/applica-azioni/toggle-seleziona-tutti-clienti-applica.js"></script>
+    <script src="js/modules/pages/dashboard/applica-azioni/avvio.js"></script>
     <!-- clienti -->
-    <script src="js/modules/pages/clienti/dettaglio.js"></script>
-    <script src="js/modules/pages/clienti/filtri-tipologie.js"></script>
-    <script src="js/modules/pages/clienti/filtri-clienti.js"></script>
-    <script src="js/modules/pages/clienti/form.js"></script>
+    <script src="js/modules/pages/clienti/dettaglio/show-cliente-dettaglio.js"></script>
+    <script src="js/modules/pages/clienti/dettaglio/render-storico-config.js"></script>
+    <script src="js/modules/pages/clienti/dettaglio/open-edit-cliente-modal.js"></script>
+    <script src="js/modules/pages/clienti/dettaglio/save-cliente.js"></script>
+    <script src="js/modules/pages/clienti/dettaglio/avvio.js"></script>
+    <script src="js/modules/pages/clienti/filtri-tipologie/current-cliente-anno.js"></script>
+    <script src="js/modules/pages/clienti/filtri-tipologie/filtro-manuale-nessuno.js"></script>
+    <script src="js/modules/pages/clienti/filtri-tipologie/render-tipologie-filtro-panel.js"></script>
+    <script src="js/modules/pages/clienti/filtri-tipologie/toggle-filtro-percorso.js"></script>
+    <script src="js/modules/pages/clienti/filtri-tipologie/update-single-chip.js"></script>
+    <script src="js/modules/pages/clienti/filtri-clienti/get-filtri-per-request.js"></script>
+    <script src="js/modules/pages/clienti/filtri-clienti/render-clienti-tabella-parte1.js"></script>
+    <script src="js/modules/pages/clienti/filtri-clienti/render-clienti-tabella-parte2.js"></script>
+    <script src="js/modules/pages/clienti/filtri-clienti/deseleziona-tutti-clienti.js"></script>
+    <script src="js/modules/pages/clienti/form/populate-tipologia-select.js"></script>
+    <script src="js/modules/pages/clienti/form/aggiorna-col3.js"></script>
+    <script src="js/modules/pages/clienti/form/aggiorna-riepilogo-classificazione.js"></script>
+    <script src="js/modules/pages/clienti/form/open-copia-config.js"></script>
     <!-- scadenzario -->
-    <script src="js/modules/pages/scadenziario/render.js"></script>
-    <script src="js/modules/pages/scadenziario/azioni.js"></script>
-    <script src="js/modules/pages/scadenziario/bulk.js"></script>
-    <script src="js/modules/pages/adempimenti/adp-pill-bulk.js"></script>
+    <script src="js/modules/pages/scadenziario/render/get-adempimenti-mancanti.js"></script>
+    <script src="js/modules/pages/scadenziario/render/render-scadenzario-select.js"></script>
+    <script src="js/modules/pages/scadenziario/render/reset-scad-filtri.js"></script>
+    <script src="js/modules/pages/scadenziario/render/render-scadenzario-tabella-parte2.js"></script>
+    <script src="js/modules/pages/scadenziario/render/render-scadenzario-tabella-parte3.js"></script>
+    <script src="js/modules/pages/scadenziario/azioni/genera-scadenzario.js"></script>
+    <script src="js/modules/pages/scadenziario/azioni/render-adempimenti-selection.js"></script>
+    <script src="js/modules/pages/scadenziario/azioni/render-add-adp-selection.js"></script>
+    <script src="js/modules/pages/scadenziario/azioni/esegui-add-adp.js"></script>
+    <script src="js/modules/pages/scadenziario/bulk/toggle-scad-bulk-mode.js"></script>
+    <script src="js/modules/pages/scadenziario/bulk/inietta-barra-azioni.js"></script>
+    <script src="js/modules/pages/scadenziario/bulk/popola-del-adp-list.js"></script>
+    <script src="js/modules/pages/scadenziario/bulk/seleziona-tutti-del-adp.js"></script>
+    <script src="js/modules/pages/scadenziario/bulk/add-adp-tab-attiva.js"></script>
+    <script src="js/modules/pages/adempimenti/adp-pill-bulk/pill-bulk-attivo.js"></script>
+    <script src="js/modules/pages/adempimenti/adp-pill-bulk/render-barra-bulk-pill.js"></script>
+    <script src="js/modules/pages/adempimenti/adp-pill-bulk/avvio.js"></script>
     <!-- globale -->
-    <script src="js/modules/pages/globale/filtri-render.js"></script>
-    <script src="js/modules/pages/globale/filtri-apply.js"></script>
-    <script src="js/modules/pages/globale/tabella.js"></script>
-    <script src="js/modules/pages/sintesi/sintesi-init.js"></script>
-    <script src="js/modules/pages/sintesi/sintesi-render.js"></script>
-    <script src="js/modules/pages/sintesi/sintesi-dettaglio.js"></script>
+    <script src="js/modules/pages/globale/filtri-render/glob-tip-filtro-panel-open.js"></script>
+    <script src="js/modules/pages/globale/filtri-render/aggiorna-glob-panel-visibility.js"></script>
+    <script src="js/modules/pages/globale/filtri-render/get-col2-display-map.js"></script>
+    <script src="js/modules/pages/globale/filtri-render/render-globale-page.js"></script>
+    <script src="js/modules/pages/globale/filtri-render/on-globale-cliente-change.js"></script>
+    <script src="js/modules/pages/globale/filtri-apply/apply-globale-filtri-locali.js"></script>
+    <script src="js/modules/pages/globale/filtri-apply/build-periodi-ordinati-html.js"></script>
+    <script src="js/modules/pages/globale/tabella/render-globale-tabella-parte1.js"></script>
+    <script src="js/modules/pages/globale/tabella/render-globale-tabella-parte2.js"></script>
+    <script src="js/modules/pages/globale/tabella/render-globale-tabella-parte12.js"></script>
+    <script src="js/modules/pages/globale/tabella/render-globale-tabella-parte32.js"></script>
+    <script src="js/modules/pages/globale/tabella/render-globale-tabella-parte42.js"></script>
+    <script src="js/modules/pages/globale/tabella/render-globale-tabella.js"></script>
+    <script src="js/modules/pages/sintesi/sintesi-init/sint-stato-info.js"></script>
+    <script src="js/modules/pages/sintesi/sintesi-init/render-sintesi-topbar.js"></script>
+    <script src="js/modules/pages/sintesi/sintesi-init/load-sintesi.js"></script>
+    <script src="js/modules/pages/sintesi/sintesi-init/sintesi-stato-filtri-attivi.js"></script>
+    <script src="js/modules/pages/sintesi/sintesi-render/render-sintesi-tabella-funzioni1.js"></script>
+    <script src="js/modules/pages/sintesi/sintesi-render/render-sintesi-tabella-parte1.js"></script>
+    <script src="js/modules/pages/sintesi/sintesi-render/render-sintesi-tabella-parte2.js"></script>
+    <script src="js/modules/pages/sintesi/sintesi-render/render-sintesi-tabella-parte22.js"></script>
+    <script src="js/modules/pages/sintesi/sintesi-render/render-sintesi-tabella-parte3.js"></script>
+    <script src="js/modules/pages/sintesi/sintesi-dettaglio/sintesi-edit-periodo.js"></script>
+    <script src="js/modules/pages/sintesi/sintesi-dettaglio/render-sintesi-dettaglio-parte1.js"></script>
+    <script src="js/modules/pages/sintesi/sintesi-dettaglio/render-sintesi-dettaglio-parte2.js"></script>
+    <script src="js/modules/pages/sintesi/sintesi-dettaglio/genera-finestra-stampa-parte1.js"></script>
+    <script src="js/modules/pages/sintesi/sintesi-dettaglio/genera-finestra-stampa-parte2.js"></script>
+    <script src="js/modules/pages/sintesi/sintesi-dettaglio/genera-finestra-stampa-parte3.js"></script>
+    <script src="js/modules/pages/sintesi/sintesi-dettaglio/genera-finestra-stampa.js"></script>
     <!-- adempimenti -->
-    <script src="js/modules/pages/adempimenti/lista.js"></script>
-    <script src="js/modules/pages/adempimenti/stato.js"></script>
+    <script src="js/modules/pages/adempimenti/lista/set-val.js"></script>
+    <script src="js/modules/pages/adempimenti/lista/render-adempimenti-tabella.js"></script>
+    <script src="js/modules/pages/adempimenti/lista/edit-adp-def.js"></script>
+    <script src="js/modules/pages/adempimenti/lista/deseleziona-tutti-adp.js"></script>
+    <script src="js/modules/pages/adempimenti/stato/open-adp-modal.js"></script>
+    <script src="js/modules/pages/adempimenti/stato/set-cbx-modal-stato.js"></script>
+    <script src="js/modules/pages/adempimenti/stato/save-adp-stato.js"></script>
     <!-- pagine singole -->
-    <script src="js/modules/pages/tipologie/tipologie.js"></script>
-    <script src="js/modules/pages/scadenze/appunti.js"></script>
+    <script src="js/modules/pages/tipologie/tipologie/render-tipologie-page-funzioni1.js"></script>
+    <script src="js/modules/pages/tipologie/tipologie/render-tipologie-page-parte2.js"></script>
+    <script src="js/modules/pages/scadenze/appunti/appunti-filter.js"></script>
+    <script src="js/modules/pages/scadenze/appunti/render-appunti-tabella.js"></script>
+    <script src="js/modules/pages/scadenze/appunti/filter-appunti-clienti-select.js"></script>
+    <script src="js/modules/pages/scadenze/appunti/open-appunto.js"></script>
+    <script src="js/modules/pages/scadenze/appunti/esegui-copia-appunti.js"></script>
     <!-- pagina bianca -->
-    <script src="js/modules/pages/note/pagina-bianca-render.js"></script>
-    <script src="js/modules/pages/note/pagina-bianca-modal.js"></script>
-    <script src="js/modules/network/socket.js"></script>
-    <script src="js/modules/network/mobile.js"></script>
-    <script src="js/modules/network/searchable-select.js"></script>
+    <script src="js/modules/pages/note/pagina-bianca-render/pagina-bianca-filter.js"></script>
+    <script src="js/modules/pages/note/pagina-bianca-render/stampa-pagina-bianca-html1.js"></script>
+    <script src="js/modules/pages/note/pagina-bianca-render/stampa-pagina-bianca-parte2.js"></script>
+    <script src="js/modules/pages/note/pagina-bianca-render/on-pagina-bianca-clienti-search.js"></script>
+    <script src="js/modules/pages/note/pagina-bianca-render/render-pagina-bianca-page.js"></script>
+    <script src="js/modules/pages/note/pagina-bianca-render/render-pagina-bianca-list.js"></script>
+    <script src="js/modules/pages/note/pagina-bianca-modal/open-pagina-bianca-editor.js"></script>
+    <script src="js/modules/pages/note/pagina-bianca-modal/show-pagina-bianca-modal-parte2.js"></script>
+    <script src="js/modules/pages/note/pagina-bianca-modal/avvio.js"></script>
+    <script src="js/modules/network/socket/avvia-oaggiorna.js"></script>
+    <script src="js/modules/network/socket/avvio.js"></script>
+    <script src="js/modules/network/socket/avvio-2.js"></script>
+    <script src="js/modules/network/socket/avvio-3.js"></script>
+    <script src="js/modules/network/mobile/mobile-mobile-bp.js"></script>
+    <script src="js/modules/network/mobile/mobile-bind-swipe.js"></script>
+    <script src="js/modules/network/mobile/mobile-update-hamburger-icon.js"></script>
+    <script src="js/modules/network/searchable-select/init-searchable-select-funzioni1.js"></script>
+    <script src="js/modules/network/searchable-select/init-searchable-select-parte2.js"></script>
+    <script src="js/modules/network/searchable-select/init-searchable-multi-select-funzioni1.js"></script>
+    <script src="js/modules/network/searchable-select/init-searchable-multi-select-parte1.js"></script>
     <script src="js/modules/core/guida.js"></script>
     <script src="js/modules/core/palette.js"></script>
-    <script src="js/modules/core/shortcuts.js"></script>
-    <script src="js/modules/core/leggenda.js"></script>
-    <script src="js/modules/network/nav.js"></script>
-    <script src="js/modules/pages/cestino/cestino-render.js"></script>
-    <script src="js/modules/pages/cestino/cestino-azioni.js"></script>
-    <script src="js/modules/pages/scorciatoie/scorciatoie.js"></script>
+    <script src="js/modules/core/shortcuts/shortcuts-by-fn.js"></script>
+    <script src="js/modules/core/shortcuts/shortcuts-paginedati2.js"></script>
+    <script src="js/modules/core/shortcuts/shortcuts-paginedati3.js"></script>
+    <script src="js/modules/core/shortcuts/shortcuts-paginedati4.js"></script>
+    <script src="js/modules/core/shortcuts/shortcuts-paginedati6.js"></script>
+    <script src="js/modules/core/shortcuts/shortcuts-paginedati7.js"></script>
+    <script src="js/modules/core/shortcuts/shortcuts-mostra-hint.js"></script>
+    <script src="js/modules/core/shortcuts/shortcuts-toggle-guida.js"></script>
+    <script src="js/modules/core/shortcuts/shortcuts-nav.js"></script>
+    <script src="js/modules/core/shortcuts/shortcuts-apri-sel.js"></script>
+    <script src="js/modules/core/shortcuts/shortcuts-overlay.js"></script>
+    <script src="js/modules/core/shortcuts/avvio.js"></script>
+    <script src="js/modules/core/leggenda/leggenda-$.js"></script>
+    <script src="js/modules/core/leggenda/leggenda-chip.js"></script>
+    <script src="js/modules/core/leggenda/leggenda-apri.js"></script>
+    <script src="js/modules/network/nav/page-icons.js"></script>
+    <script src="js/modules/network/nav/refresh-page.js"></script>
+    <script src="js/modules/pages/cestino/cestino-render/is-ripristinabile.js"></script>
+    <script src="js/modules/pages/cestino/cestino-render/render-cestino-tabella-parte2.js"></script>
+    <script src="js/modules/pages/cestino/cestino-render/render-cestino-tabella-parte3.js"></script>
+    <script src="js/modules/pages/cestino/cestino-azioni/toggle-selezione.js"></script>
+    <script src="js/modules/pages/cestino/cestino-azioni/seleziona-tutti-dash-adp-visibili.js"></script>
+    <script src="js/modules/pages/cestino/cestino-azioni/avvio.js"></script>
+    <script src="js/modules/pages/scorciatoie/scorciatoie/scorciatoie-build-sezioni.js"></script>
+    <script src="js/modules/pages/scorciatoie/scorciatoie/scorciatoie-render-barra-filtri.js"></script>
+    <script src="js/modules/pages/scorciatoie/scorciatoie/scorciatoie-categorie-fisse.js"></script>
     <script src="js/modules/network/bottom-nav.js"></script>
-    <script src="js/modules/core/assistant.js"></script>
+    <script src="js/modules/core/assistant/assistant-avvia-funzioni1.js"></script>
+    <script src="js/modules/core/assistant/assistant-avvia-funzioni2.js"></script>
+    <script src="js/modules/core/assistant/assistant-avvia-funzioni3.js"></script>
+    <script src="js/modules/core/assistant/assistant-avvia-parte1.js"></script>
+    <script src="js/modules/core/assistant/assistant-avvia.js"></script>
     <script src="js/script.js"></script>
   </body>
 </html>

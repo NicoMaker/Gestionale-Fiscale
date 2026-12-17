@@ -1,0 +1,145 @@
+/* ═══════════════════════════════════════════════════════════════
+   PERSONALIZZA — pannello laterale "Personalizza aspetto"
+   Usa solo i token esistenti, quindi segue tema chiaro/scuro e
+   anche i colori scelti dall'utente.
+   ═══════════════════════════════════════════════════════════════ */
+.pz-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(380px, 100%);
+  z-index: 9990;
+  display: flex;
+  flex-direction: column;
+  background: var(--s0);
+  color: var(--t0);
+  border-left: 1px solid var(--b1);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(100%);
+  transition: transform 0.22s var(--ease, ease);
+  font-family: var(--sans);
+}
+
+.pz-panel[hidden] {
+  display: none;
+}
+
+.pz-panel.open {
+  transform: none;
+}
+
+.pz-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--b0);
+}
+
+.pz-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.pz-close {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--t2);
+  font-size: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.pz-close:hover {
+  background: var(--s2);
+  color: var(--t0);
+}
+
+.pz-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 18px 18px;
+}
+
+.pz-sec {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--b0);
+}
+
+.pz-sec:last-child {
+  border-bottom: 0;
+}
+
+.pz-sec h3 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--t0);
+}
+
+.pz-modo {
+  font-weight: 500;
+  color: var(--t2);
+}
+
+.pz-hint {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--t2);
+}
+
+/* Temi pronti */
+.pz-presets {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.pz-preset {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  text-align: left;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--t1);
+  background: var(--s1);
+  border: 1px solid var(--b0);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.pz-preset:hover {
+  border-color: var(--b2);
+}
+
+.pz-preset.on {
+  border-color: var(--accent);
+  background: var(--accent-d);
+  color: var(--t0);
+  font-weight: 600;
+}
+
+.pz-sw {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+
+/* Righe */
+.pz-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}

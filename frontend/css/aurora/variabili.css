@@ -1,0 +1,145 @@
+/* ===================================================================
+   AURORA · layer finale (stesso stile di Ufficio e Ciclismo)
+   Additivo e theme-aware: usa solo i token esistenti (--s0, --t0, --accent…)
+   così le scritte restano leggibili sia nel tema chiaro sia in quello scuro.
+   =================================================================== */
+:root {
+  --grad: linear-gradient(135deg, #6366f1 0%, #8b5cf6 55%, #d946ef 100%);
+  --grad-glow: rgba(99, 102, 241, 0.45);
+  --glass: color-mix(in srgb, var(--s0) 74%, transparent);
+  --glass-line: color-mix(in srgb, var(--s0) 55%, var(--b0));
+}
+
+[data-theme="dark"] {
+  --grad: linear-gradient(135deg, #818cf8 0%, #a78bfa 55%, #e879f9 100%);
+}
+
+/* sfondo con aurora */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+  opacity: 0.4;
+  animation: au-float 20s ease-in-out infinite alternate;
+}
+
+body::before {
+  width: 460px;
+  height: 460px;
+  left: 30%;
+  top: -160px;
+  background: #818cf8;
+}
+
+body::after {
+  width: 400px;
+  height: 400px;
+  right: -100px;
+  bottom: -120px;
+  background: #e879f9;
+  animation-delay: -10s;
+}
+
+[data-theme="dark"] body::before,
+[data-theme="dark"] body::after {
+  opacity: 0.16;
+}
+
+@keyframes au-float {
+  to {
+    transform: translate(70px, 50px) scale(1.15);
+  }
+}
+
+/* sidebar flottante in vetro */
+.sidebar {
+  margin: 12px 0 12px 12px;
+  height: calc(100vh - 24px);
+  border: 1px solid var(--glass-line);
+  border-radius: 26px;
+  background: var(--glass);
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow:
+    0 24px 50px -28px rgba(30, 27, 90, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.logo-icon {
+  background: var(--grad);
+  box-shadow: 0 10px 22px -6px var(--grad-glow);
+  border-radius: 14px;
+}
+
+.logo-main {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.nav-item {
+  border-radius: 12px;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.2s;
+}
+
+.nav-item:hover {
+  transform: translateX(3px);
+}
+
+.nav-item.active {
+  background: var(--grad);
+  color: #fff;
+  box-shadow: 0 12px 24px -10px var(--grad-glow);
+}
+
+.nav-item.active::before {
+  display: none;
+}
+
+.nav-item.active .nav-label {
+  color: #fff;
+}
+
+.nav-sep {
+  opacity: 0.5;
+}
+
+.theme-toggle {
+  border-radius: 14px;
+}
+
+.sidebar-footer {
+  border-radius: 0 0 26px 26px;
+}
+
+/* topbar a vetro */
+.topbar {
+  margin: 12px 20px 0;
+  border: 1px solid var(--glass-line);
+  border-radius: 20px;
+  background: var(--glass);
+  box-shadow: 0 16px 36px -22px rgba(30, 27, 90, 0.35);
+}
+
+.topbar-title-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--accent-d);
+}
+
+.content {
+  animation: au-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}

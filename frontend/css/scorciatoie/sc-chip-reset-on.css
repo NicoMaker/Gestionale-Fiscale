@@ -1,0 +1,80 @@
+[data-theme="dark"] .sc-chip-reset-on {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-d);
+}
+
+/* ═══════════════════════════════════════════════════════════════ */
+/* STAMPA                                                          */
+/* ═══════════════════════════════════════════════════════════════ */
+@media print {
+  .topbar-stack {
+    display: none !important;
+  }
+  .sc-filtri,
+  .sc-search-wrap,
+  .sc-search-input,
+  .sc-search-clear,
+  .sc-chip,
+  .sc-chip-reset,
+  .sc-filtri-cats,
+  .sc-filtri-lbl,
+  .no-print {
+    display: none !important;
+  }
+  .sc-page,
+  .sc-page * {
+    color: #000 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .sc-print-title {
+    display: block;
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #000;
+  }
+  .sc-grid {
+    display: block;
+    column-count: 2;
+    column-gap: 18px;
+  }
+  .sc-card {
+    display: inline-block;
+    width: 100%;
+    margin: 0 0 12px;
+    border: 1px solid #000 !important;
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+  .sc-table td {
+    font-size: 11px;
+    padding: 3px 4px;
+    border-bottom: 1px solid #bbb !important;
+  }
+  .sc-page kbd {
+    border: 1px solid #000 !important;
+    font-size: 10.5px;
+    padding: 0 5px;
+  }
+  .sc-nav {
+    grid-template-columns: 1fr 1fr;
+    font-size: 11px;
+  }
+  .sc-note {
+    font-size: 10.5px;
+  }
+}
+
+/* ── Pulsante tema nella barra: visibile anche su mobile (solo icona) ── */
+@media (max-width: 700px) {
+  .kb-trigger.theme-top {
+    display: inline-flex;
+    padding: 8px 10px;
+  }
+  .kb-trigger.theme-top span {
+    display: none;
+  }
+}
