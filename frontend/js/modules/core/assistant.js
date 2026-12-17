@@ -250,7 +250,7 @@
     card.className = "assistant-action-card";
     const title = document.createElement("div");
     title.className = "assistant-action-title";
-    title.textContent = proposal.destructive ? "Conferma eliminazione" : "Conferma operazione";
+    title.textContent = proposal.permanent ? "Conferma eliminazione definitiva" : proposal.destructive ? "Conferma eliminazione" : "Conferma operazione";
     const description = document.createElement("p");
     description.className = "assistant-action-description";
     description.textContent = proposal.description;
@@ -259,7 +259,7 @@
     const confirmButton = document.createElement("button");
     confirmButton.className = "assistant-confirm-button";
     confirmButton.type = "button";
-    confirmButton.textContent = proposal.destructive ? "Conferma eliminazione" : "Conferma e applica";
+    confirmButton.textContent = proposal.permanent ? "Conferma eliminazione definitiva" : proposal.destructive ? "Conferma eliminazione" : "Conferma e applica";
     const cancelButton = document.createElement("button");
     cancelButton.className = "assistant-quiet-button";
     cancelButton.type = "button";

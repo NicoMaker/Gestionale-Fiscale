@@ -6,6 +6,9 @@ const { queryAll, queryOne } = require("../config/database");
 const clientiRepository = require("../repositories/clientiRepository");
 const appuntiRepository = require("../repositories/appuntiRepository");
 const adempimentiRepository = require("../repositories/adempimentiRepository");
+const cestinoRepository = require("../repositories/cestinoRepository");
+const paginaBiancaRepository = require("../repositories/paginaBiancaRepository");
+const cestinoRestoreService = require("../services/cestinoRestoreService");
 
 const router = express.Router();
 const MODEL = "anthropic/claude-sonnet-5.5";
@@ -23,6 +26,7 @@ const requestWindows = new Map();
 const ACTION_TTL_MS = 2 * 60 * 1000;
 const RATE_LIMIT = 20;
 const RATE_WINDOW_MS = 60 * 1000;
+const RESTORABLE_TRASH_TABLES = new Set(["clienti", "adempimenti", "appunti", "pagina_bianca", "adempimenti_cliente"]);
 
 const pageOptions = [
   "dashboard",
@@ -60,7 +64,8 @@ const intentSchema = z
     year: z.number().int().min(2000).max(2100).nullable(),
     status: z.enum(["da_fare", "in_corso", "completato", "text_only"]).nullable(),
     activeOnly: z.boolean().nullable(),
-    operation: z.enum(["create_client", "create_note", "assign_adempimento", "complete_note", "delete_client", "delete_note", "delete_assignment"]).nullable(),
+    operation: z.enum(["create_client", "create_note", "create_document", "create_adempimento", "assign_adempimento", "complete_note", "delete_client", "delete_note", "delete_document", "delete_adempimento", "delete_assignment", "restore_trash", "restore_all_trash", "delete_trash_item", "empty_trash"]).nullable(),
+    targetId: z.number().int().positive().nullable(),
     targetName: z.string().max(120).nullable(),
     categoryName: z.string().max(100).nullable(),
     adempimentoName: z.string().max(140).nullable(),
@@ -68,6 +73,8 @@ const intentSchema = z
     content: z.string().max(4000).nullable(),
     dueDate: z.string().max(10).nullable(),
     priority: z.enum(["bassa", "media", "alta"]).nullable(),
+    documentType: z.enum(["studio", "cliente"]).nullable(),
+    adempimentoType: z.enum(["annuale", "semestrale", "trimestrale", "mensile"]).nullable(),
   })
   .strict();
 
@@ -231,11 +238,19 @@ ORDER BY nome LIMIT ? OFFSET ?`,
   } else if (entity === "cestino") {
     label = "Elementi nel cestino";
     rows = queryAll(
-      `SELECT id, tabella, record_id, data_eliminazione FROM cestino
+      `SELECT id, tabella, record_id, dati_json, data_eliminazione FROM cestino
        WHERE (? = 0 OR tabella LIKE ? ESCAPE '\\' OR CAST(record_id AS TEXT) LIKE ? ESCAPE '\\' OR dati_json LIKE ? ESCAPE '\\')
        ORDER BY data_eliminazione DESC LIMIT ? OFFSET ?`,
       [hasTerm ? 1 : 0, pattern, pattern, pattern, SEARCH_PAGE_SIZE + 1, offset],
-    );
+    ).map((row) => {
+      let data = {};
+      try { data = JSON.parse(row.dati_json || "{}"); } catch {}
+      const itemLabel = data.nome || data.titolo || data.codice ||
+        (data.id_cliente && data.id_adempimento
+          ? `Cliente #${data.id_cliente} · adempimento #${data.id_adempimento}${data.anno ? ` · ${data.anno}` : ""}`
+          : `Record #${row.record_id}`);
+      return { id: row.id, tabella: row.tabella, record_id: row.record_id, elemento: itemLabel, data_eliminazione: row.data_eliminazione };
+    });
   }
 
   const hasMore = rows.length > SEARCH_PAGE_SIZE;
@@ -280,6 +295,29 @@ function getReport(year) {
 
 function cleanInput(value, maxLength) {
   return String(value || "").trim().slice(0, maxLength);
+}
+
+function getTrashItemLabel(item) {
+  const data = item?.dati || {};
+  return data.nome || data.titolo || data.codice ||
+    (data.id_cliente && data.id_adempimento
+      ? `Cliente #${data.id_cliente} · adempimento #${data.id_adempimento}${data.anno ? ` · ${data.anno}` : ""}`
+      : `Record #${item?.record_id}`);
+}
+
+function fingerprintTrashItem(item) {
+  return crypto.createHash("sha256")
+    .update(JSON.stringify([item.id, item.tabella, item.record_id, item.dati_json, item.data_eliminazione]))
+    .digest("hex");
+}
+
+function findTrashItem(intent) {
+  const items = cestinoRepository.getCestino();
+  if (intent.targetId) return items.find((item) => Number(item.id) === intent.targetId) || null;
+  const targetName = normalize(cleanInput(intent.targetName, 120));
+  if (!targetName) return null;
+  const matches = items.filter((item) => normalize(getTrashItemLabel(item)) === targetName);
+  return matches.length === 1 ? matches[0] : matches.length > 1 ? { ambiguous: true } : null;
 }
 
 function prepareAction(intent) {
@@ -339,6 +377,42 @@ function prepareAction(intent) {
     return {
       description: `Creare la scadenza “${title}”${clientName ? ` per ${clientName}` : ""}${intent.dueDate ? `, con data ${intent.dueDate}` : ""}. Priorità: ${priority}.`,
       action: { operation, title, content, clientId, dueDate: intent.dueDate || null, priority },
+    };
+  }
+
+  if (operation === "create_document") {
+    const title = cleanInput(intent.noteTitle, 200);
+    const content = cleanInput(intent.content, 4000);
+    const type = intent.documentType;
+    if (!type) return { error: "Specifica se vuoi creare una nota dello studio o una nota cliente." };
+    if (!title && !content) return { error: "Per creare una nota inserisci almeno un titolo o un contenuto." };
+    let clientId = null;
+    let clientName = "";
+    if (type === "cliente") {
+      const name = cleanInput(intent.targetName, 120);
+      const client = findExactActiveClient(name);
+      if (!client) return { error: "Per una nota cliente indicami il nome esatto di un cliente attivo. Nessuna nota è stata creata." };
+      clientId = client.id;
+      clientName = client.nome;
+    }
+    return {
+      description: `Creare la nota ${type === "studio" ? "dello studio" : `per ${clientName}`}${title ? ` “${title}”` : ""}.`,
+      action: { operation, type, title, content, clientId },
+    };
+  }
+
+  if (operation === "create_adempimento") {
+    const name = cleanInput(intent.adempimentoName || intent.noteTitle, 140);
+    const type = intent.adempimentoType;
+    if (name.length < 2 || !/[a-z0-9]/i.test(name) || !type) return { error: "Per creare un adempimento indicami un nome valido e la periodicità (annuale, semestrale, trimestrale o mensile)." };
+    const duplicate = queryAll(
+      "SELECT id FROM adempimenti WHERE attivo = 1 AND LOWER(TRIM(nome)) = LOWER(TRIM(?)) LIMIT 1",
+      [name],
+    );
+    if (duplicate.length) return { error: `Esiste già un adempimento attivo chiamato “${name}”. Non ho creato duplicati.` };
+    return {
+      description: `Creare l’adempimento “${name}” con periodicità ${type}. Non verrà assegnato automaticamente ai clienti.`,
+      action: { operation, name, type, description: cleanInput(intent.content, 4000) },
     };
   }
 
@@ -414,6 +488,46 @@ function prepareAction(intent) {
     };
   }
 
+  if (operation === "delete_document") {
+    const title = cleanInput(intent.noteTitle || intent.searchTerm, 200);
+    const clientName = cleanInput(intent.targetName, 120);
+    if (title.length < 1) return { error: "Indicami il titolo esatto della nota da eliminare." };
+    let client = null;
+    if (clientName) {
+      client = findExactActiveClient(clientName);
+      if (!client) return { error: `Non trovo un cliente attivo con il nome esatto “${clientName}”. Nessuna eliminazione è stata preparata.` };
+    }
+    const matches = queryAll(
+      `SELECT pb.id, pb.tipo, pb.titolo, c.nome AS cliente
+       FROM pagina_bianca pb LEFT JOIN clienti c ON c.id = pb.id_cliente
+       WHERE LOWER(TRIM(pb.titolo)) = LOWER(TRIM(?)) AND (? = 0 OR pb.id_cliente = ?)
+       ORDER BY pb.id LIMIT 2`,
+      [title, client ? 1 : 0, client?.id || null],
+    );
+    if (matches.length !== 1) return { error: matches.length ? `Ci sono più note chiamate “${title}”; specifica anche il cliente per identificare quella corretta.` : `Non trovo una nota con il titolo esatto “${title}”.` };
+    const note = matches[0];
+    return {
+      description: `Spostare nel cestino la nota “${note.titolo || "senza titolo"}”${note.cliente ? ` di ${note.cliente}` : " dello studio"}.`,
+      action: { operation, id: note.id, title: note.titolo || "senza titolo" },
+    };
+  }
+
+  if (operation === "delete_adempimento") {
+    const name = cleanInput(intent.adempimentoName || intent.noteTitle, 140);
+    if (name.length < 2) return { error: "Indicami il nome esatto dell’adempimento da eliminare." };
+    const matches = queryAll(
+      "SELECT id, nome FROM adempimenti WHERE attivo = 1 AND LOWER(TRIM(nome)) = LOWER(TRIM(?)) ORDER BY id LIMIT 2",
+      [name],
+    );
+    if (matches.length !== 1) return { error: matches.length ? `Ci sono più adempimenti chiamati “${name}”; specifica quale.` : `Non trovo un adempimento attivo chiamato “${name}”.` };
+    const eligibility = adempimentiRepository.canDeleteAdempimento(matches[0].id);
+    if (!eligibility.canDelete) return { error: `Non posso eliminare “${matches[0].nome}”: è ancora assegnato a ${eligibility.clientiCount} periodi/clienti. Rimuovi prima le assegnazioni dalla sezione Scadenzario.` };
+    return {
+      description: `Spostare nel cestino la definizione “${matches[0].nome}”. Il gestionale ricontrollerà che non abbia assegnazioni prima di eliminarla.`,
+      action: { operation, id: matches[0].id, name: matches[0].nome },
+    };
+  }
+
   if (operation === "delete_assignment") {
     const clientName = cleanInput(intent.targetName, 120);
     const adempimentoName = cleanInput(intent.adempimentoName, 140);
@@ -423,14 +537,52 @@ function prepareAction(intent) {
     if (!client) return { error: `Non trovo un solo cliente attivo con il nome esatto “${clientName}”. Nessuna eliminazione è stata preparata.` };
     const adempimento = findExactAdempimento(adempimentoName);
     if (!adempimento) return { error: `Non trovo un adempimento attivo con il nome esatto “${adempimentoName}”. Nessuna eliminazione è stata preparata.` };
-    const count = queryOne(
-      "SELECT COUNT(*) AS totale FROM adempimenti_cliente WHERE id_cliente = ? AND id_adempimento = ? AND anno = ?",
+    const assignments = queryAll(
+      "SELECT id FROM adempimenti_cliente WHERE id_cliente = ? AND id_adempimento = ? AND anno = ? ORDER BY id",
       [client.id, adempimento.id, year],
-    ).totale;
-    if (!count) return { error: `Non trovo periodi di “${adempimento.nome}” assegnati a ${client.nome} per il ${year}.` };
+    );
+    if (!assignments.length) return { error: `Non trovo periodi di “${adempimento.nome}” assegnati a ${client.nome} per il ${year}.` };
     return {
-      description: `Spostare nel cestino ${count} periodi dell’adempimento “${adempimento.nome}” assegnato a ${client.nome} per il ${year}.`,
-      action: { operation, clientId: client.id, clientName: client.nome, adempimentoId: adempimento.id, adempimentoName: adempimento.nome, year, expectedCount: count },
+      description: `Spostare nel cestino ${assignments.length} periodi dell’adempimento “${adempimento.nome}” assegnato a ${client.nome} per il ${year}.`,
+      action: { operation, clientId: client.id, clientName: client.nome, adempimentoId: adempimento.id, adempimentoName: adempimento.nome, year, expectedIds: assignments.map((row) => Number(row.id)) },
+    };
+  }
+
+  if (operation === "restore_all_trash") {
+    const items = cestinoRepository.getCestino().filter((item) => RESTORABLE_TRASH_TABLES.has(item.tabella));
+    if (!items.length) return { error: "Non ci sono elementi ripristinabili nel cestino." };
+    return {
+      description: `Ripristinare ${items.length} ${items.length === 1 ? "elemento" : "elementi"} compatibili presenti nel cestino. Il gestionale ricontrollerà i collegamenti e i vincoli prima di ripristinarli; gli elementi non validi resteranno nel cestino.`,
+      action: { operation, expectedItems: items.map((item) => ({ id: Number(item.id), fingerprint: fingerprintTrashItem(item) })) },
+    };
+  }
+
+  if (operation === "restore_trash" || operation === "delete_trash_item") {
+    const item = findTrashItem(intent);
+    if (!item && !intent.targetId && !cleanInput(intent.targetName, 120)) {
+      return { error: "Indicami l’ID o il nome esatto dell’elemento presente nel cestino." };
+    }
+    if (item?.ambiguous) return { error: "Ci sono più elementi con questo nome nel cestino. Cerca l’elemento e indicami il suo ID." };
+    if (!item) return { error: "Non trovo un elemento corrispondente nel cestino. Nessuna modifica è stata preparata." };
+    if (operation === "restore_trash") {
+      if (!RESTORABLE_TRASH_TABLES.has(item.tabella)) return { error: `Il gestionale non supporta il ripristino di elementi “${item.tabella}”.` };
+      return {
+        description: `Ripristinare dal cestino “${getTrashItemLabel(item)}” (${item.tabella}, ID cestino ${item.id}). Il gestionale controllerà i collegamenti e i vincoli prima di completare il ripristino.`,
+        action: { operation, id: item.id, table: item.tabella, recordId: item.record_id, fingerprint: fingerprintTrashItem(item) },
+      };
+    }
+    return {
+      description: `Eliminare definitivamente dal cestino “${getTrashItemLabel(item)}” (${item.tabella}, ID cestino ${item.id}). Questa operazione non può essere annullata.`,
+      action: { operation, id: item.id, table: item.tabella, recordId: item.record_id, fingerprint: fingerprintTrashItem(item) },
+    };
+  }
+
+  if (operation === "empty_trash") {
+    const items = cestinoRepository.getCestino();
+    if (!items.length) return { error: "Il cestino è già vuoto." };
+    return {
+      description: `Svuotare il cestino ed eliminare definitivamente ${items.length} ${items.length === 1 ? "elemento" : "elementi"}. Questa operazione non può essere annullata.`,
+      action: { operation, expectedIds: items.map((item) => Number(item.id)).sort((a, b) => a - b) },
     };
   }
 
@@ -443,7 +595,8 @@ function createProposal(prepared) {
   return {
     token,
     description: prepared.description,
-    destructive: prepared.action.operation.startsWith("delete_"),
+    destructive: prepared.action.operation.startsWith("delete_") || prepared.action.operation === "empty_trash",
+    permanent: ["delete_trash_item", "empty_trash"].includes(prepared.action.operation),
     expiresInSeconds: ACTION_TTL_MS / 1000,
   };
 }
@@ -456,7 +609,7 @@ async function interpretMessage(text, history, currentPage) {
 Restituisci soltanto un'intenzione strutturata conforme allo schema. Non inventare dati, record, numeri, stati, tabelle o scorciatoie. I risultati li leggerà il backend locale; non puoi vederli.
 Pagine disponibili: dashboard, clienti, scadenzario, scadenzario_globale, sintesi, adempimenti, tipologie, appunti (scadenze studio), pagina_bianca (note e documenti), cestino, scorciatoie.
 Per trovare o filtrare record usa kind=search e seleziona l'entità più adatta tra clienti, configurazioni annuali, scadenze assegnate, catalogo adempimenti, appunti, note, tipologie, sottotipologie e cestino. Per numeri aggregati usa kind=report. Se l'utente chiede di aprire/andare a una sezione usa kind=navigate e page.
-Puoi solo preparare queste azioni (mai eseguirle): create_client (richiede targetName e categoryName), create_note (richiede noteTitle; può usare content, targetName, dueDate AAAA-MM-GG e priority), assign_adempimento (richiede targetName cliente, adempimentoName e year), complete_note (richiede noteTitle o searchTerm), delete_client (richiede targetName esatto), delete_note (richiede noteTitle esatto e, se serve a distinguere omonimi, targetName cliente), delete_assignment (richiede targetName cliente, adempimentoName esatto e year). Le eliminazioni devono essere richieste esplicitamente, vengono proposte per conferma e rispettano i vincoli del gestionale; non eliminare mai in blocco o per nomi approssimativi.
+Puoi solo preparare queste azioni (mai eseguirle): create_client (richiede targetName e categoryName), create_note (scadenza dello studio: richiede noteTitle; può usare content, targetName, dueDate AAAA-MM-GG e priority), create_document (nota dello studio o cliente: richiede documentType e almeno noteTitle o content; per cliente richiede targetName esatto), create_adempimento (richiede adempimentoName e adempimentoType tra annuale, semestrale, trimestrale, mensile; non assegnarlo automaticamente), assign_adempimento (richiede targetName cliente, adempimentoName e year), complete_note (richiede noteTitle o searchTerm), delete_client (richiede targetName esatto), delete_note (scadenza dello studio: richiede noteTitle esatto e, se serve a distinguere omonimi, targetName cliente), delete_document (nota: richiede noteTitle esatto e, se serve a distinguere omonimi, targetName cliente), delete_adempimento (richiede adempimentoName esatto) e delete_assignment (richiede targetName cliente, adempimentoName esatto e year). Le eliminazioni devono essere richieste esplicitamente, vengono proposte per conferma e rispettano i vincoli del gestionale; non eliminare mai per nomi approssimativi. Non eliminare clienti o adempimenti che hanno assegnazioni collegate. Puoi anche ripristinare un elemento dal cestino, ripristinare in blocco tutti gli elementi compatibili, eliminare definitivamente un elemento del cestino o svuotare il cestino, sempre con una proposta esplicita di conferma. Per azioni nel cestino usa restore_trash (targetId o targetName esatto), restore_all_trash solo se l’utente chiede di ripristinare tutto, delete_trash_item (targetId o targetName esatto) oppure empty_trash solo se l’utente chiede di svuotarlo.
 Per creare un cliente non inventare tipologia; se non è indicata chiedila. Non chiedere o inferire codice fiscale, partita IVA, email, IBAN o altri dati non forniti.
 Per assegnare un adempimento non scegliere più clienti, non applicare a tutti e non inferire un nome simile: chiedi i nomi esatti. Non dare consulenza fiscale/legale definitiva; descrivi solo il programma e i suoi flussi. Non affermare che una ricerca o modifica è avvenuta: il server esegue le ricerche e chiede conferma per ogni modifica.
 Usa report/search/navigation solo quando pertinenti. Il termine di ricerca deve essere breve e fedele alla richiesta, senza aggiungere dati. Per domande generali sul software rispondi in modo conciso, senza inventare scorciatoie; indica che la sezione Scorciatoie e la guida PDF contengono l'elenco completo.`,
@@ -532,6 +685,8 @@ router.post("/assistant/confirm", requireSameOrigin, (req, res) => {
   try {
     let message;
     if (action.operation === "create_client") {
+      const category = queryOne("SELECT id FROM tipologie_cliente WHERE id = ?", [action.categoryId]);
+      if (!category) return res.status(409).json({ error: "La tipologia selezionata non è più disponibile. Nessun cliente è stato creato." });
       const id = clientiRepository.createCliente({
         nome: action.name,
         id_tipologia: action.categoryId,
@@ -541,6 +696,9 @@ router.post("/assistant/confirm", requireSameOrigin, (req, res) => {
       message = `Cliente “${action.name}” creato (scheda ${id}).`;
       req.app.get("io")?.emit("broadcast:clienti_updated");
     } else if (action.operation === "create_note") {
+      if (action.clientId && !queryOne("SELECT id FROM clienti WHERE id = ? AND attivo = 1", [action.clientId])) {
+        return res.status(409).json({ error: "Il cliente associato non è più attivo. Nessuna scadenza è stata creata." });
+      }
       const id = appuntiRepository.createAppunto({
         titolo: action.title,
         contenuto: action.content,
@@ -551,10 +709,41 @@ router.post("/assistant/confirm", requireSameOrigin, (req, res) => {
       });
       message = `Scadenza “${action.title}” creata (scheda ${id}).`;
       req.app.get("io")?.emit("broadcast:appunti_updated");
+    } else if (action.operation === "create_document") {
+      if (action.clientId && !queryOne("SELECT id FROM clienti WHERE id = ? AND attivo = 1", [action.clientId])) {
+        return res.status(409).json({ error: "Il cliente associato non è più attivo. Nessuna nota è stata creata." });
+      }
+      const id = paginaBiancaRepository.createPaginaBianca({
+        tipo: action.type,
+        titolo: action.title || null,
+        contenuto: action.content || null,
+        id_cliente: action.clientId,
+      });
+      message = `Nota ${action.type === "studio" ? "dello studio" : "cliente"} creata${action.title ? `: “${action.title}”` : ""} (scheda ${id}).`;
+      req.app.get("io")?.emit("broadcast:pagina_bianca_updated");
+    } else if (action.operation === "create_adempimento") {
+      const duplicate = queryOne(
+        "SELECT id FROM adempimenti WHERE attivo = 1 AND LOWER(TRIM(nome)) = LOWER(TRIM(?)) LIMIT 1",
+        [action.name],
+      );
+      if (duplicate) return res.status(409).json({ error: `È già presente un adempimento attivo chiamato “${action.name}”. Nessuna modifica è stata applicata.` });
+      const created = adempimentiRepository.createAdempimentoPersonalizzato({
+        nome: action.name,
+        descrizione: action.description || undefined,
+        scadenza_tipo: action.type,
+        genera_immediatamente: false,
+      });
+      message = `Adempimento “${action.name}” creato (${action.type}, codice ${created.codice}). Non è stato assegnato ai clienti.`;
+      req.app.get("io")?.emit("broadcast:adempimenti_updated");
     } else if (action.operation === "assign_adempimento") {
+      const client = queryOne("SELECT id, nome FROM clienti WHERE id = ? AND attivo = 1", [action.clientId]);
+      const adempimento = queryOne("SELECT * FROM adempimenti WHERE id = ? AND attivo = 1", [action.adempimento.id]);
+      if (!client || normalize(client.nome) !== normalize(action.clientName) || !adempimento || normalize(adempimento.nome) !== normalize(action.adempimento.nome) || adempimento.scadenza_tipo !== action.adempimento.scadenza_tipo) {
+        return res.status(409).json({ error: "Il cliente o l’adempimento è cambiato dopo la richiesta. Nessuna assegnazione è stata fatta; prepara di nuovo l’operazione." });
+      }
       const result = adempimentiRepository.inserisciAdempimentoSeAssenteConDettagli(
         action.clientId,
-        action.adempimento,
+        adempimento,
         action.year,
       );
       message = result.inseriti
@@ -568,7 +757,7 @@ router.post("/assistant/confirm", requireSameOrigin, (req, res) => {
       req.app.get("io")?.emit("broadcast:appunti_updated");
     } else if (action.operation === "delete_client") {
       const client = queryOne("SELECT id, nome FROM clienti WHERE id = ? AND attivo = 1", [action.id]);
-      if (!client) return res.status(409).json({ error: "Il cliente non è più attivo. Nessuna eliminazione è stata eseguita." });
+      if (!client || normalize(client.nome) !== normalize(action.name)) return res.status(409).json({ error: "Il cliente non è più attivo o la scheda è cambiata. Nessuna eliminazione è stata eseguita." });
       const eligibility = clientiRepository.canDeleteCliente(action.id);
       if (!eligibility.canDelete) return res.status(409).json({ error: `La scheda è cambiata: “${client.nome}” ora ha ${eligibility.adempimentiCount} adempimenti collegati. Nessuna eliminazione è stata eseguita.` });
       clientiRepository.deleteCliente(action.id);
@@ -576,23 +765,89 @@ router.post("/assistant/confirm", requireSameOrigin, (req, res) => {
       req.app.get("io")?.emit("broadcast:clienti_updated");
     } else if (action.operation === "delete_note") {
       const note = queryOne("SELECT id, titolo FROM appunti WHERE id = ?", [action.id]);
-      if (!note) return res.status(409).json({ error: "La scadenza non è più presente. Nessuna eliminazione è stata eseguita." });
+      if (!note || normalize(note.titolo) !== normalize(action.title)) return res.status(409).json({ error: "La scadenza non è più presente o è cambiata. Nessuna eliminazione è stata eseguita." });
       appuntiRepository.deleteAppunto(action.id);
       message = `Scadenza “${note.titolo}” spostata nel cestino.`;
       req.app.get("io")?.emit("broadcast:appunti_updated");
+    } else if (action.operation === "delete_document") {
+      const note = queryOne("SELECT id, titolo FROM pagina_bianca WHERE id = ?", [action.id]);
+      if (!note || normalize(note.titolo || "senza titolo") !== normalize(action.title)) return res.status(409).json({ error: "La nota non è più presente o è cambiata. Nessuna eliminazione è stata eseguita." });
+      paginaBiancaRepository.deletePaginaBianca(action.id);
+      message = `Nota “${note.titolo || "senza titolo"}” spostata nel cestino.`;
+      req.app.get("io")?.emit("broadcast:pagina_bianca_updated");
+    } else if (action.operation === "delete_adempimento") {
+      const adempimento = queryOne("SELECT id, nome FROM adempimenti WHERE id = ? AND attivo = 1", [action.id]);
+      if (!adempimento || normalize(adempimento.nome) !== normalize(action.name)) return res.status(409).json({ error: "L’adempimento non è più attivo o è cambiato. Nessuna eliminazione è stata eseguita." });
+      const eligibility = adempimentiRepository.canDeleteAdempimento(action.id);
+      if (!eligibility.canDelete) return res.status(409).json({ error: `L’adempimento è cambiato: “${adempimento.nome}” è ora assegnato a ${eligibility.clientiCount} periodi/clienti. Nessuna eliminazione è stata eseguita.` });
+      adempimentiRepository.deleteAdempimento(action.id);
+      message = `Adempimento “${adempimento.nome}” spostato nel cestino.`;
+      req.app.get("io")?.emit("broadcast:adempimenti_updated");
     } else if (action.operation === "delete_assignment") {
-      const client = queryOne("SELECT id FROM clienti WHERE id = ? AND attivo = 1", [action.clientId]);
-      const adempimento = queryOne("SELECT id FROM adempimenti WHERE id = ? AND attivo = 1", [action.adempimentoId]);
-      if (!client || !adempimento) return res.status(409).json({ error: "Il cliente o l’adempimento non è più attivo. Nessuna eliminazione è stata eseguita." });
-      const currentCount = queryOne(
-        "SELECT COUNT(*) AS totale FROM adempimenti_cliente WHERE id_cliente = ? AND id_adempimento = ? AND anno = ?",
+      const client = queryOne("SELECT id, nome FROM clienti WHERE id = ? AND attivo = 1", [action.clientId]);
+      const adempimento = queryOne("SELECT id, nome FROM adempimenti WHERE id = ? AND attivo = 1", [action.adempimentoId]);
+      if (!client || normalize(client.nome) !== normalize(action.clientName) || !adempimento || normalize(adempimento.nome) !== normalize(action.adempimentoName)) return res.status(409).json({ error: "Il cliente o l’adempimento non è più attivo o è cambiato. Nessuna eliminazione è stata eseguita." });
+      const currentIds = queryAll(
+        "SELECT id FROM adempimenti_cliente WHERE id_cliente = ? AND id_adempimento = ? AND anno = ? ORDER BY id",
         [action.clientId, action.adempimentoId, action.year],
-      ).totale;
-      if (currentCount !== action.expectedCount) return res.status(409).json({ error: "I periodi assegnati sono cambiati dopo la richiesta. Nessuna eliminazione è stata eseguita; prepara di nuovo l’operazione." });
+      ).map((row) => Number(row.id));
+      if (JSON.stringify(currentIds) !== JSON.stringify(action.expectedIds)) return res.status(409).json({ error: "I periodi assegnati sono cambiati dopo la richiesta. Nessuna eliminazione è stata eseguita; prepara di nuovo l’operazione." });
       const result = adempimentiRepository.eliminaAdempimentiDaClienti([action.adempimentoId], [action.clientId], action.year);
       message = `${result.eliminati} periodi di “${action.adempimentoName}” per ${action.clientName} spostati nel cestino.`;
       req.app.get("io")?.emit("broadcast:clienti_updated");
       req.app.get("io")?.emit("broadcast:scadenzario_updated");
+    } else if (action.operation === "restore_all_trash") {
+      const items = action.expectedItems.map((expected) => cestinoRepository.getCestinoItem(expected.id));
+      if (items.some((item, index) => !item || fingerprintTrashItem(item) !== action.expectedItems[index].fingerprint)) {
+        return res.status(409).json({ error: "Il contenuto del cestino è cambiato dopo la richiesta. Nessun elemento è stato ripristinato; prepara di nuovo l’operazione." });
+      }
+      const io = req.app.get("io");
+      if (!io) return res.status(503).json({ error: "Il servizio di aggiornamento del gestionale non è disponibile. Nessun ripristino è stato eseguito." });
+      let restoredCount = 0;
+      let failedCount = 0;
+      for (const item of items) {
+        try {
+          const restored = cestinoRestoreService.restoreItem(io, item);
+          if (restored) {
+            cestinoRepository.eliminaDalCestino(item.id);
+            restoredCount += 1;
+          } else {
+            failedCount += 1;
+          }
+        } catch {
+          failedCount += 1;
+        }
+      }
+      io.emit("broadcast:cestino_updated");
+      message = `Ripristinati ${restoredCount} ${restoredCount === 1 ? "elemento" : "elementi"}; ${failedCount} ${failedCount === 1 ? "elemento è rimasto" : "elementi sono rimasti"} nel cestino perché i controlli non sono stati superati.`;
+    } else if (action.operation === "restore_trash") {
+      const item = cestinoRepository.getCestinoItem(action.id);
+      if (!item || item.tabella !== action.table || Number(item.record_id) !== Number(action.recordId) || fingerprintTrashItem(item) !== action.fingerprint) {
+        return res.status(409).json({ error: "L’elemento è cambiato o non è più nel cestino. Nessun ripristino è stato eseguito." });
+      }
+      const io = req.app.get("io");
+      if (!io) return res.status(503).json({ error: "Il servizio di aggiornamento del gestionale non è disponibile. Nessun ripristino è stato eseguito." });
+      const restored = cestinoRestoreService.restoreItem(io, item);
+      if (!restored) return res.status(409).json({ error: "Il gestionale non supporta il ripristino di questo elemento." });
+      cestinoRepository.eliminaDalCestino(action.id);
+      io.emit("broadcast:cestino_updated");
+      message = `“${getTrashItemLabel(item)}” è stato ripristinato dal cestino.`;
+    } else if (action.operation === "delete_trash_item") {
+      const item = cestinoRepository.getCestinoItem(action.id);
+      if (!item || item.tabella !== action.table || Number(item.record_id) !== Number(action.recordId) || fingerprintTrashItem(item) !== action.fingerprint) {
+        return res.status(409).json({ error: "L’elemento è cambiato o non è più nel cestino. Nessuna eliminazione definitiva è stata eseguita." });
+      }
+      cestinoRepository.eliminaDalCestino(action.id);
+      req.app.get("io")?.emit("broadcast:cestino_updated");
+      message = `“${getTrashItemLabel(item)}” è stato eliminato definitivamente dal cestino.`;
+    } else if (action.operation === "empty_trash") {
+      const currentIds = queryAll("SELECT id FROM cestino ORDER BY id").map((row) => Number(row.id));
+      if (JSON.stringify(currentIds) !== JSON.stringify(action.expectedIds)) {
+        return res.status(409).json({ error: "Il contenuto del cestino è cambiato dopo la richiesta. Nessun elemento è stato eliminato; prepara di nuovo l’operazione." });
+      }
+      const count = cestinoRepository.svuotaCestino();
+      req.app.get("io")?.emit("broadcast:cestino_updated");
+      message = `Cestino svuotato: ${count} ${count === 1 ? "elemento eliminato" : "elementi eliminati"} definitivamente.`;
     } else {
       return res.status(400).json({ error: "Operazione non supportata." });
     }
