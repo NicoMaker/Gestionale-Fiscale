@@ -57,6 +57,12 @@
 .assistant-privacy { padding: 12px 16px 10px; border-bottom: 1px solid var(--b0); background: var(--bg); color: var(--t2); font-size: 12px; line-height: 1.5; }
 .assistant-consent-label { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; color: var(--t1); cursor: pointer; }
 .assistant-consent-label input { flex: none; width: 15px; height: 15px; margin-top: 2px; accent-color: var(--accent); }
+.assistant-guide { border-bottom: 1px solid var(--b0); background: var(--s0); }
+.assistant-guide summary { padding: 10px 16px; color: var(--accent); font-size: 12px; font-weight: 650; cursor: pointer; }
+.assistant-guide summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: -3px; }
+.assistant-guide-content { padding: 0 16px 12px; color: var(--t2); font-size: 12px; line-height: 1.5; }
+.assistant-guide-content p { margin: 7px 0 0; }
+.assistant-guide-content strong { color: var(--t1); }
 .assistant-messages { display: flex; flex: 1; flex-direction: column; gap: 10px; overflow: auto; padding: 16px; }
 .assistant-message { max-width: 94%; padding: 10px 12px; border: 1px solid var(--b0); border-radius: 13px; background: var(--bg); }
 .assistant-message-user { align-self: flex-end; border-color: color-mix(in srgb, var(--accent) 24%, var(--b0)); background: color-mix(in srgb, var(--accent) 8%, var(--s0)); }

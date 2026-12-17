@@ -50,6 +50,15 @@
         I messaggi e le ultime battute vengono inviati a Vercel AI Gateway per interpretare la richiesta. I record trovati restano nel gestionale e non vengono inviati al modello.
         <label class="assistant-consent-label"><input id="assistant-consent" type="checkbox"><span>Ho letto e acconsento all’invio del testo della chat per l’elaborazione.</span></label>
       </div>
+      <details class="assistant-guide">
+        <summary>Come si usa l’assistente</summary>
+        <div class="assistant-guide-content">
+          <p><strong>1. Scrivi una richiesta</strong> in modo semplice, ad esempio: “Apri Clienti”, “Mostrami gli adempimenti aperti” o “Riepiloga le scadenze di Rossi”.</p>
+          <p><strong>2. Controlla la risposta.</strong> Per le ricerche puoi consultare i risultati e aprire la sezione relativa; se ci sono altri record, usa “Carica altri risultati”.</p>
+          <p><strong>3. Conferma le operazioni.</strong> Le modifiche vengono prima proposte: verifica i dettagli e premi “Conferma e applica” solo se sono corretti. Puoi sempre annullare.</p>
+          <p>Per iniziare, seleziona il consenso all’invio del testo della chat. Usa “Nuova chat” per ricominciare e “Chiudi” per terminare.</p>
+        </div>
+      </details>
       <div class="assistant-messages" id="assistant-messages" role="log" aria-live="polite" aria-relevant="additions text">
         <div class="assistant-welcome" id="assistant-welcome">
           <div class="assistant-welcome-title">Cosa vuoi fare?</div>
