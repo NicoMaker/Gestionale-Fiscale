@@ -451,9 +451,9 @@ tr.clickable:hover td {
   border: 1px solid var(--accent-b);
 }
 .b-sp {
-  background: var(--yellow-d);
-  color: var(--yellow);
-  border: 1px solid var(--yellow-b);
+  background: var(--purple-d);
+  color: var(--purple);
+  border: 1px solid var(--purple-b);
 }
 .b-sc {
   background: var(--green-d);
@@ -461,9 +461,9 @@ tr.clickable:hover td {
   border: 1px solid var(--green-b);
 }
 .b-ass {
-  background: var(--purple-d);
-  color: var(--purple);
-  border: 1px solid var(--purple-b);
+  background: var(--yellow-d);
+  color: var(--yellow);
+  border: 1px solid var(--yellow-b);
 }
 .b-da_fare {
   background: var(--red-d);

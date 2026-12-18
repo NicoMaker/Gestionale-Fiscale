@@ -19,13 +19,32 @@ function gestorePostCreateClient2(ctx26, ctx25) {
           }),
         },
       };
+    const subcategory = ctx25.action.subcategoryId
+      ? queryOne("SELECT id FROM sottotipologie WHERE id = ? AND id_tipologia = ?", [
+          ctx25.action.subcategoryId,
+          ctx25.action.categoryId,
+        ])
+      : null;
+    if (ctx25.action.subcategoryId && !subcategory)
+      return {
+        v: {
+          v: ctx25.res.status(409).json({
+            error:
+              "La sottocategoria selezionata non è più disponibile. Nessun cliente è stato creato.",
+          }),
+        },
+      };
     const id = clientiRepository.createCliente({
       nome: ctx25.action.name,
       id_tipologia: ctx25.action.categoryId,
+      id_sottotipologia: ctx25.action.subcategoryId || null,
+      col2_value: ctx25.action.col2_value || null,
+      col3_value: ctx25.action.col3_value || null,
+      periodicita: ctx25.action.periodicita || null,
       anno: ctx25.action.year,
-      contabilita: 0,
+      contabilita: ctx25.action.contabilita ? 1 : 0,
     });
-    ctx26.message = `Cliente “${ctx25.action.name}” creato.`;
+    ctx26.message = `Cliente “${ctx25.action.name}” creato con la classificazione completa (sottocategoria, regime, periodicità e contabilità).`;
     ctx25.req.app.get("io")?.emit("broadcast:clienti_updated");
   } else if (ctx25.action.operation === "create_note") {
     if (

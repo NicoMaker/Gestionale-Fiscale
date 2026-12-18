@@ -9,7 +9,10 @@
     "dati": "node src/config/seed-demo.js",
     "dati:dev": "node src/config/seed-demo.js && nodemon server.js",
     "dati:start": "node src/config/seed-demo.js && node server.js",
-    "test:assistente": "node scripts/test-assistente.js"
+    "test:assistente": "node scripts/test-assistente.js",
+    "test:percorsi": "node scripts/test-percorsi.js",
+    "test:pagine": "node scripts/test-pagine.js",
+    "test:tutto": "npm run test:assistente && npm run test:percorsi && npm run test:pagine"
   },
   "author": "Nico Maker",
   "license": "ISC",

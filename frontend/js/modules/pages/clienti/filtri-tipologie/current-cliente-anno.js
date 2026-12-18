@@ -25,6 +25,10 @@ const _cfgReady = (async () => {
     _TIPOLOGIE_DATA = await res.json();
     // Esponi anche globalmente per globale.js (caricato separatamente)
     window.TIPOLOGIE_CONFIG = _TIPOLOGIE_DATA;
+    // Colori/icone/descrizioni delle tipologie: il JSON è la fonte di verità (constants.js tiene solo il valore iniziale)
+    Object.entries(_TIPOLOGIE_DATA.tipologie || {}).forEach(([codice, info]) => {
+      TIPOLOGIE_INFO[codice] = { ...(TIPOLOGIE_INFO[codice] || {}), ...info };
+    });
     // Ora che i dati ci sono, inizializza i filtri e le mappe
     initializeTipologieFilter();
     _syncGlobalFiltroKeys();

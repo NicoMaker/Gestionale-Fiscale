@@ -4,7 +4,8 @@ const fs = require("fs");
 const { createSchema, seedData } = require("./seed");
 const migrations = require("./migrations");
 
-const DB_PATH = path.join(__dirname, "../../db", "gestionale.db");
+// GESTIONALE_DB_PATH serve solo ai test automatici (così non toccano il database vero)
+const DB_PATH = process.env.GESTIONALE_DB_PATH || path.join(__dirname, "../../db", "gestionale.db");
 let db;
 
 function saveDB() {

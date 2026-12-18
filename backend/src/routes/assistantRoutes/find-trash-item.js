@@ -5,6 +5,7 @@ const { normalize } = require("./intent-schema");
 const { cleanInput, getTrashItemLabel } = require("./search-data-parte3");
 const { pendingActions } = require("./router");
 const { findExactCategory } = require("./find-exact-active-client");
+const { risolviClassificazione, elencoScelte, etichettaPercorso, descrizionePerCliente } = require("../../config/percorsi");
 
 function findTrashItem(intent) {
   const items = cestinoRepository.getCestino();
@@ -83,15 +84,42 @@ function prepareActionCreateClient2(ctx30) {
         },
       };
     }
+    // classificazione completa secondo tipologie-data.json (mai fidarsi dell'intent: si rivalida qui)
+    const intent = ctx30.ctx24.intent;
+    const esito = risolviClassificazione({
+      tip: category.codice,
+      codice: intent.subcategoryCode || null,
+      periodicita: intent.clientPeriodicity || null,
+    });
+    if (esito.errore) {
+      const scelte = esito.scelte ? ` Possibili: ${elencoScelte(esito.scelte)}.` : "";
+      return { v: { v: { error: `${esito.errore}${scelte}` } } };
+    }
+    const sotto = queryOne("SELECT id FROM sottotipologie WHERE codice = ? AND id_tipologia = ?", [
+      esito.percorso.codice,
+      category.id,
+    ]);
+    if (!sotto) {
+      return {
+        v: { v: { error: `La sottocategoria “${etichettaPercorso(esito.percorso)}” non è presente nel gestionale. Controlla la pagina Tipologie.` } },
+      };
+    }
+    const contabilita = intent.hasAccounting ? 1 : 0;
+    const anno = Number.isInteger(intent.year) && intent.year >= 2000 && intent.year <= 2100 ? intent.year : new Date().getFullYear();
     return {
       v: {
         v: {
-          description: `Creare il cliente “${name}” con tipologia “${category.nome}”. Il gestionale controllerà di nuovo eventuali duplicati al salvataggio.`,
+          description: `Creare il cliente “${name}” — ${descrizionePerCliente(category.nome, esito.percorso, esito.periodicita, contabilita)} — anno ${anno}. Il gestionale controllerà di nuovo eventuali duplicati al salvataggio.`,
           action: {
             operation: ctx30.ctx24.operation,
             name,
             categoryId: category.id,
-            year: new Date().getFullYear(),
+            subcategoryId: sotto.id,
+            col2_value: esito.percorso.col2_value,
+            col3_value: esito.percorso.col3_value,
+            periodicita: esito.periodicita,
+            contabilita,
+            year: anno,
           },
         },
       },

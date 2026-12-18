@@ -56,6 +56,9 @@ const intentSchema = z
     adempimentoType: z
       .enum(["annuale", "semestrale", "trimestrale", "mensile"])
       .nullable(),
+    subcategoryCode: z.string().max(40).nullable(),
+    clientPeriodicity: z.enum(["mensile", "trimestrale", "annuale"]).nullable(),
+    hasAccounting: z.boolean().nullable(),
   })
   .strict();
 

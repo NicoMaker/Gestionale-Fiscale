@@ -28,8 +28,20 @@ const CASI = [
   ["vai alla vista globale", (o) => o.navigate?.page === "scadenzario_globale"],
   ["guida", (o) => o.guida],
   ["apri il manuale pdf", (o) => o.apriManuale],
-  ["Crea cliente Mario Bianchi PF", (o) => o.intent?.operation === "create_client"],
-  ["Crea cliente Alfa Costruzioni Srl", (o) => o.intent?.categoryName === "Società di Capitali"],
+  // la classificazione deve essere completa (tipologia → sottocategoria → regime → periodicità), altrimenti si chiede cosa manca
+  ["Crea cliente Mario Bianchi PF", (o) => !o.intent && /sottocategoria/i.test(o.reply)],
+  ["Crea cliente Mario Bianchi PF privato", (o) => o.intent?.operation === "create_client" && o.intent.subcategoryCode === "PF_PRIV" && o.intent.clientPeriodicity === null],
+  ["Crea cliente Mario Bianchi PF ditta ordinario mensile con contabilità", (o) => o.intent?.subcategoryCode === "PF_DITTA_ORD" && o.intent.clientPeriodicity === "mensile" && o.intent.hasAccounting === true],
+  ["Crea cliente Mario Bianchi professionista forfettario", (o) => o.intent?.subcategoryCode === "PF_PROF_FOR" && o.intent.clientPeriodicity === "annuale"],
+  ["Crea cliente Alfa Costruzioni Srl", (o) => !o.intent && /periodicit/i.test(o.reply)],
+  ["Crea cliente Alfa Costruzioni Srl trimestrale", (o) => o.intent?.categoryName === "Società di Capitali" && o.intent.subcategoryCode === "SC_ORD" && o.intent.clientPeriodicity === "trimestrale"],
+  // scheda per persona: classificazione, contabilità e dettaglio periodo per periodo
+  ["Cosa ha fatto Falegnameria Verdi nel 2026?", (o) => {
+    const v = (voce) => o.result?.rows.find((r) => r.voce === voce)?.valore;
+    return o.result?.label.startsWith("Scheda cliente") && v("Sottocategoria") === "Ditta Individuale" && v("Regime") === "Ordinario" &&
+      v("Periodicità") === "Mensile" && /Sì/.test(v("Contabilità")) && o.result.rows.some((r) => r.voce.includes("periodi") && /Gen ✓/.test(r.valore));
+  }],
+  ["Scheda di Bianchi Elena", (o) => o.result?.rows.find((r) => r.voce === "Sottocategoria")?.valore === "Privato" && o.result.rows.find((r) => r.voce === "Periodicità")?.valore.includes("non prevista")],
   ["Assegna F24 a Rossi per il 2026", (o) => o.intent?.operation === "assign_adempimento"],
   ["Segna LIPE di Verdi come completato", (o) => o.azioneEsterna?.operation === "set_status"],
   ["Crea scadenza «Inviare fatture» per il 20/01/2027 priorità alta", (o) => o.intent?.dueDate === "2027-01-20" && o.intent.priority === "alta"],

@@ -518,27 +518,119 @@ function riepilogoGenerale(year) {
   return { entity: null, label: `Riepilogo del gestionale — ${anno}`, rows, truncated: false, page: "dashboard" };
 }
 
-/** Scheda sintetica di un cliente: anagrafica + stato delle scadenze. */
+const MESI_BREVI = ["", "Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"];
+const SIMBOLO_STATO = { completato: "✓", in_corso: "◐", da_fare: "○", n_a: "–", text_only: "✎" };
+const PERIODICITA_LABEL = { mensile: "Mensile", trimestrale: "Trimestrale", annuale: "Annuale", semestrale: "Semestrale" };
+
+function periodoBreve(r) {
+  if (r.mese) return MESI_BREVI[r.mese];
+  if (r.trimestre) return `T${r.trimestre}`;
+  if (r.semestre) return `S${r.semestre}`;
+  return "Anno";
+}
+
+/**
+ * Scheda completa di una persona (cliente): classificazione secondo il JSON dei percorsi,
+ * contabilità, anagrafica e — adempimento per adempimento — cosa ha e cosa è stato fatto,
+ * periodo per periodo (mensile 12, trimestrale 4, semestrale 2, annuale 1).
+ * Il gestionale non registra quale operatore ha eseguito un'azione: qui si mostra lo stato del cliente.
+ */
 function schedaCliente(clienteId, year) {
+  const { percorsoPerCodice, etichettaPercorso } = require("../config/percorsi");
   const anno = year || annoCorrente();
-  const base = cercaClienti({ clienteId, year: anno, activeOnly: false }, 0).rows[0];
-  if (!base) return null;
+  const c = queryOne(
+    `SELECT c.*, cc.anno AS anno_config, cc.col2_value, cc.col3_value, cc.periodicita,
+            t.codice AS tip_codice, t.nome AS tip_nome, st.codice AS sotto_codice, st.nome AS sotto_nome
+     FROM clienti c
+     LEFT JOIN clienti_config_annuale cc ON cc.id_cliente = c.id
+          AND cc.anno = (SELECT MAX(z.anno) FROM clienti_config_annuale z WHERE z.id_cliente = c.id AND z.anno <= ?)
+     LEFT JOIN tipologie_cliente t ON t.id = cc.id_tipologia
+     LEFT JOIN sottotipologie st ON st.id = cc.id_sottotipologia
+     WHERE c.id = ?`,
+    [anno, clienteId],
+  );
+  if (!c) return null;
+
+  const percorso = c.sotto_codice ? percorsoPerCodice(c.sotto_codice) : null;
   const t = totaliScadenze({ clienteId, year: anno });
+  const oggi = oggiISO();
   const rows = [
-    { voce: "Cliente", valore: base.nome },
-    { voce: "Tipologia", valore: base.tipologia || "—" },
-    { voce: "Città", valore: base.città || "—" },
-    { voce: "Codice fiscale", valore: base.codice_fiscale || "—" },
-    { voce: "Partita IVA", valore: base.partita_iva || "—" },
-    { voce: "Contatti", valore: base.contatti || "—" },
+    { voce: "Cliente", valore: c.nome + (c.attivo ? "" : " (non attivo)") },
+    { voce: "Tipologia", valore: c.tip_codice ? `${c.tip_codice} · ${c.tip_nome}` : "— non impostata" },
+    { voce: "Sottocategoria", valore: percorso?.col2Label || (percorso ? "— (non prevista)" : c.col2_value || "—") },
+    { voce: "Regime", valore: percorso?.col3Label || (percorso ? "— (non previsto)" : c.col3_value || "—") },
+    { voce: "Periodicità", valore: PERIODICITA_LABEL[c.periodicita] || (percorso && !percorso.hasPer && !percorso.isForfettario ? "— (non prevista)" : "— non impostata") },
+    { voce: "Contabilità", valore: c.contabilita ? "Sì — tenuta dallo studio" : "No" },
+  ];
+  if (c.anno_config && c.anno_config < anno) rows.push({ voce: "Configurazione", valore: `ereditata dal ${c.anno_config} (nessuna variazione nel ${anno})` });
+  if (c.tip_codice && !c.sotto_codice) rows.push({ voce: "⚠ Attenzione", valore: "classificazione incompleta: manca la sottocategoria. Completala dalla scheda cliente." });
+  rows.push(
+    { voce: "Città", valore: [c.citta, c.provincia && `(${c.provincia})`].filter(Boolean).join(" ") || "—" },
+    { voce: "Codice fiscale", valore: c.codice_fiscale || "—" },
+    { voce: "Partita IVA", valore: c.partita_iva || "—" },
+    { voce: "Contatti", valore: [c.email, c.pec, c.telefono].filter(Boolean).join(" · ") || "—" },
+    { voce: "Referente", valore: c.referente || "—" },
     { voce: `Adempimenti ${anno}`, valore: t.n || 0 },
-    { voce: "Da fare", valore: t.da_fare || 0 },
-    { voce: "In corso", valore: t.in_corso || 0 },
     { voce: "Completati", valore: t.completato || 0 },
+    { voce: "In corso", valore: t.in_corso || 0 },
+    { voce: "Da fare", valore: t.da_fare || 0 },
     { voce: "Scaduti e ancora aperti", valore: t.scadute || 0 },
     { voce: "Importi complessivi", valore: euro(t.importo) || "—" },
-  ];
-  return { entity: null, label: `Scheda cliente — ${base.nome}`, rows, truncated: false, page: "scadenzario", clienteId, anno };
+  );
+
+  // adempimento per adempimento, con il dettaglio di ogni periodo
+  const periodi = queryAll(
+    `SELECT a.id AS id_adp, a.codice, a.nome, a.scadenza_tipo, a.is_contabilita, ac.mese, ac.trimestre, ac.semestre, ac.stato,
+            ac.data_scadenza, ac.data_completamento, ac.cont_completata, ac.iva_completata,
+            ${importoTotaleSql("ac")} AS importo_tot
+     FROM adempimenti_cliente ac JOIN adempimenti a ON a.id = ac.id_adempimento
+     WHERE ac.id_cliente = ? AND ac.anno = ?
+     ORDER BY a.nome, COALESCE(ac.mese, 0), COALESCE(ac.trimestre, 0), COALESCE(ac.semestre, 0)`,
+    [clienteId, anno],
+  );
+  const perAdp = new Map();
+  for (const p of periodi) {
+    if (!perAdp.has(p.id_adp)) perAdp.set(p.id_adp, { ...p, righe: [] });
+    perAdp.get(p.id_adp).righe.push(p);
+  }
+  for (const a of perAdp.values()) {
+    const r = a.righe;
+    const conta = (s) => r.filter((x) => x.stato === s).length;
+    const scaduti = r.filter((x) => x.data_scadenza && x.data_scadenza < oggi && ["da_fare", "in_corso"].includes(x.stato)).length;
+    const ultimo = r.map((x) => x.data_completamento).filter(Boolean).sort().pop();
+    // solo le scadenze future: quelle già passate sono contate in «scaduti»
+    const prossima = r.filter((x) => ["da_fare", "in_corso"].includes(x.stato) && x.data_scadenza && x.data_scadenza >= oggi).map((x) => x.data_scadenza).sort()[0];
+    const importo = r.reduce((s, x) => s + (x.importo_tot || 0), 0);
+    const parti = [`${conta("completato")}/${r.length} completati`];
+    if (conta("in_corso")) parti.push(`${conta("in_corso")} in corso`);
+    if (conta("da_fare")) parti.push(`${conta("da_fare")} da fare`);
+    if (conta("n_a")) parti.push(`${conta("n_a")} N/A`);
+    if (scaduti) parti.push(`⚠ ${scaduti} scaduti`);
+    if (ultimo) parti.push(`ultimo completato il ${dataIt(ultimo)}`);
+    if (prossima) parti.push(`prossima scadenza ${dataIt(prossima)}`);
+    if (importo) parti.push(`importi ${euro(importo)}`);
+    if (a.is_contabilita) {
+      const cont = r.filter((x) => x.cont_completata).length;
+      const iva = r.filter((x) => x.iva_completata).length;
+      if (cont || iva) parti.push(`contabilità fatta ${cont}/${r.length} · IVA fatta ${iva}/${r.length}`);
+    }
+    rows.push({ voce: `${a.nome} (${PERIODICITA_LABEL[a.scadenza_tipo] || a.scadenza_tipo})`, valore: parti.join(" · ") });
+    if (r.length > 1) rows.push({ voce: "   ↳ periodi", valore: r.map((x) => `${periodoBreve(x)} ${SIMBOLO_STATO[x.stato] || "?"}`).join("  ") });
+  }
+  if (!perAdp.size) rows.push({ voce: "Adempimenti assegnati", valore: `nessuno nel ${anno}` });
+
+  // coerenza tra classificazione e adempimenti assegnati (solo se i codici standard esistono)
+  const codici = new Set([...perAdp.values()].map((a) => a.codice));
+  const controlli = [];
+  const esiste = (cod) => queryOne("SELECT id FROM adempimenti WHERE codice = ? AND attivo = 1", [cod]);
+  if (c.periodicita === "mensile" && codici.has("IVA_T")) controlli.push("periodicità mensile ma è assegnata l'IVA trimestrale");
+  if (c.periodicita === "trimestrale" && codici.has("IVA_M")) controlli.push("periodicità trimestrale ma è assegnata l'IVA mensile");
+  if (c.contabilita && esiste("CONTAB") && !codici.has("CONTAB")) controlli.push(`contabilità attiva ma l'adempimento «Contabilità» non è assegnato nel ${anno}`);
+  if (!c.contabilita && codici.has("CONTAB")) controlli.push(`l'adempimento «Contabilità» è assegnato ma il flag contabilità del cliente è spento`);
+  rows.push({ voce: "Controlli", valore: controlli.length ? controlli.map((x) => `⚠ ${x}`).join(" · ") : "✓ classificazione e adempimenti coerenti" });
+
+  const etichetta = percorso ? ` (${etichettaPercorso(percorso)})` : "";
+  return { entity: null, label: `Scheda cliente — ${c.nome}${etichetta}`, rows, truncated: false, page: "scadenzario", clienteId, anno };
 }
 
 const ENTITA = ["clienti", "configurazioni", "scadenze", "adempimenti", "appunti", "note", "tipologie", "sottotipologie", "cestino"];

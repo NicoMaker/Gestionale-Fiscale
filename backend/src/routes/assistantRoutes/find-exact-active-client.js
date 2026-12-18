@@ -12,7 +12,7 @@ function findExactActiveClient(name) {
 function findExactCategory(name) {
   if (!name) return null;
   const matches = queryAll(
-    "SELECT id, nome FROM tipologie_cliente WHERE LOWER(TRIM(nome)) = LOWER(TRIM(?)) ORDER BY id LIMIT 2",
+    "SELECT id, codice, nome FROM tipologie_cliente WHERE LOWER(TRIM(nome)) = LOWER(TRIM(?)) ORDER BY id LIMIT 2",
     [name],
   );
   return matches.length === 1 ? matches[0] : null;

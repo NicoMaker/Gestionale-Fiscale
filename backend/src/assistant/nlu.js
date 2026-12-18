@@ -265,7 +265,7 @@ function analizza(text, ctx = {}) {
     else if (cosa === "scadenza") esito = A.creaScadenzaStudio(text, ex, cat);
     else if (cosa === "nota") esito = A.creaNota(text, cat);
     else if (cosa === "adempimento") esito = A.creaAdempimento(text, ex, cat);
-    else esito = { errore: "Cosa vuoi creare? Posso creare un cliente, una scadenza dello studio, una nota o un adempimento. Esempio: «Crea cliente Mario Bianchi PF»." };
+    else esito = { errore: "Cosa vuoi creare? Posso creare un cliente, una scadenza dello studio, una nota o un adempimento. Esempio: «Crea cliente Mario Bianchi PF ditta ordinario mensile»." };
   } else if (verbo.assegna) esito = A.assegna(text, ex, cat);
   else if (verbo.stato) {
     const completa = /\b(completa|completare|completami|chiudi|chiudere)\b/.test(t0) || (/\bsegn\w*/.test(t0) && /\bcompletat\w*|\bfatt\w*|\bchius\w*/.test(t0));
@@ -286,7 +286,7 @@ function analizza(text, ctx = {}) {
   if (/\b(riepilog\w*|panoramica|situazione generale|statistich\w*|sintesi generale|resoconto)\b/.test(t0) && !ex.clienteIds.length && !paroleEntita) {
     return { reply: "Ecco il riepilogo aggiornato dal gestionale.", result: R.riepilogoGenerale(ex.year), navigate: aprire ? { page: "dashboard" } : undefined };
   }
-  if (/\b(riepilog\w*|situazione|scheda|dimmi tutto|tutto su|panoramica)\b/.test(t0) && ex.clienteIds.length === 1) {
+  if (/\b(riepilog\w*|situazione|scheda|dimmi tutto|tutto su|panoramica|cosa ha fatto|che cosa ha|cosa ha|cosa abbiamo fatto|cosa e stato fatto|a che punto|avanzamento|stato lavori)\b/.test(t0) && ex.clienteIds.length === 1) {
     const result = R.schedaCliente(ex.clienteIds[0], ex.year);
     if (result) return { reply: `Ecco la scheda di ${result.rows[0].valore}.`, result, navigate: aprire ? { page: "scadenzario", clienteId: result.clienteId, anno: result.anno } : undefined };
   }

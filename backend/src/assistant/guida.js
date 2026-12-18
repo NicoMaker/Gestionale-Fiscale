@@ -43,7 +43,8 @@ const GLOSSARIO = [
 
 // domande «come si fa …» sul programma
 const FAQ = [
-  { chiavi: ["creo un cliente", "nuovo cliente", "aggiungo un cliente", "creare un cliente"], testo: "In Clienti scegli «Nuovo cliente», inserisci i dati e seleziona una tipologia. Oppure scrivimi: «Crea cliente Mario Rossi PF» e ti preparo la proposta da confermare." },
+  { chiavi: ["creo un cliente", "nuovo cliente", "aggiungo un cliente", "creare un cliente"], testo: "In Clienti scegli «Nuovo cliente», inserisci i dati e seleziona tipologia, sottocategoria, regime e periodicità. Oppure scrivimi la classificazione completa, ad esempio: «Crea cliente Mario Rossi PF ditta ordinario mensile con contabilità», «Crea cliente Bianchi PF professionista forfettario», «Crea cliente Alfa Srl trimestrale» o «Crea cliente Verdi PF privato». Il forfettario è sempre annuale; privato e socio non hanno periodicità. Se manca qualcosa te lo chiedo, poi confermi tu." },
+  { chiavi: ["cosa ha fatto", "scheda cliente", "a che punto", "avanzamento", "situazione di un cliente"], testo: "Scrivi ad esempio «Cosa ha fatto Rossi nel 2026?» o «Scheda di Rossi»: ti mostro classificazione, contabilità e, per ogni adempimento, quanti periodi sono completati, in corso o da fare (mese per mese, trimestre per trimestre), con scadenze e importi. Il gestionale non registra quale operatore ha eseguito un’azione." },
   { chiavi: ["assegno", "assegnare", "assegnazione"], testo: "Nello Scadenzario cliente scegli cliente e anno e assegna l’adempimento. Oppure scrivimi: «Assegna F24 a Rossi per il 2026»." },
   { chiavi: ["cambio stato", "segno come completat", "completare un adempimento", "aggiorno lo stato"], testo: "Nello Scadenzario cliente cambia lo stato del periodo. Oppure scrivimi: «Segna F24 di Rossi di gennaio come completato»: ti mostro cosa verrà modificato e confermi tu." },
   { chiavi: ["stampo", "stampare", "stampa"], testo: "Le liste e la Sintesi si stampano dalla loro pagina, con i filtri attivi. Anche i risultati della chat hanno il pulsante «Stampa risultati»." },
@@ -89,7 +90,7 @@ const GUIDA = {
     {
       titolo: "Crea e modifica (con conferma)",
       esempi: [
-        "Crea cliente Mario Bianchi PF",
+        "Crea cliente Mario Bianchi PF ditta ordinario mensile",
         "Assegna F24 a Rossi per il 2026",
         "Segna LIPE di Verdi come completato",
         "Crea scadenza «Inviare fatture» per il 20/01/2027 priorità alta",

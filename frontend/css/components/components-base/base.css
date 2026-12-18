@@ -80,9 +80,9 @@ tr.clickable:hover td {
 }
 
 .b-sp {
-  background: var(--yellow-d);
-  color: var(--yellow);
-  border: 1px solid var(--yellow-b);
+  background: var(--purple-d);
+  color: var(--purple);
+  border: 1px solid var(--purple-b);
 }
 
 .b-sc {
@@ -92,9 +92,9 @@ tr.clickable:hover td {
 }
 
 .b-ass {
-  background: var(--purple-d);
-  color: var(--purple);
-  border: 1px solid var(--purple-b);
+  background: var(--yellow-d);
+  color: var(--yellow);
+  border: 1px solid var(--yellow-b);
 }
 
 .b-da_fare {

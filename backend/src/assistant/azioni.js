@@ -7,10 +7,13 @@
 const { queryAll, queryOne, runQuery } = require("../config/database");
 const { norm, estrai } = require("./catalogo");
 const { oggiISO, MESI, STATI, annoCorrente } = require("./ricerca");
+const { percorsiDi, risolviClassificazione, elencoScelte } = require("../config/percorsi");
 
 const CAMPI = [
   "kind", "reply", "page", "entity", "searchTerm", "year", "status", "activeOnly", "operation", "targetId", "targetName",
   "categoryName", "adempimentoName", "noteTitle", "content", "dueDate", "priority", "documentType", "adempimentoType",
+  // classificazione completa del cliente (tipologia → sottocategoria → regime → periodicità → contabilità)
+  "subcategoryCode", "clientPeriodicity", "hasAccounting",
 ];
 function intent(operation, campi) {
   const o = Object.fromEntries(CAMPI.map((c) => [c, null]));
@@ -93,22 +96,64 @@ function titoloNonCitato(orig, dopoRe) {
 }
 
 // ─── costruzione intenzioni ──────────────────────────────────────────────────
+// parole che chiudono il nome del cliente e iniziano la classificazione
+const FINE_NOME_CLIENTE =
+  "tipologia|tipo|categoria|come|pf\\b|sp\\b|sc\\b|ass\\b|persona fisica|persone fisiche|societ[aà]|associazione|" +
+  "privato\\b|socio\\b|ditta\\b|professionista\\b|ordinari[oa]\\b|semplificat[oa]\\b|forfettari[oa]\\b|" +
+  "mensile\\b|trimestrale\\b|annuale\\b|(?:con|senza)\\s+(?:la\\s+)?contabilit[aà]|(?:per il|nel|anno)\\s+20\\d{2}";
+
 function creaCliente(orig, ex, cat) {
   let nome = citato(orig);
   if (!nome) {
-    const m = orig.match(/\bcliente\s+(?:chiamato\s+|di nome\s+|denominato\s+)?(.+?)(?=\s+(?:tipologia|tipo|categoria|come|pf\b|sp\b|sc\b|ass\b|persona fisica|persone fisiche|societ[aà]|associazione)|[,.;]|$)/i);
+    const m = orig.match(new RegExp(`\\bcliente\\s+(?:chiamato\\s+|di nome\\s+|denominato\\s+)?(.+?)(?=\\s+(?:${FINE_NOME_CLIENTE})|[,.;]|$)`, "i"));
     nome = m ? m[1].trim() : null;
   }
-  if (!nome || nome.length < 2) return errore("Come si chiama il nuovo cliente? Esempio: «Crea cliente Mario Bianchi PF».");
-  let tipId = ex.tipologiaIds[0];
+  if (!nome || nome.length < 2) return errore("Come si chiama il nuovo cliente? Esempio: «Crea cliente Mario Bianchi PF ditta ordinario mensile».");
+
+  // la classificazione si legge solo dal testo che resta tolto il nome (un nome può contenere «Socio», «Ditta»…)
+  const resto = orig.replace(nome, " ");
+  const cl = estrai(resto, cat, { senzaData: true });
+
+  let tipId = cl.tipologiaIds[0] || ex.tipologiaIds[0];
   if (!tipId) {
     const n = norm(nome);
     const codice = /\b(srl|srls|spa|sapa)\b/.test(n) ? "SC" : /\b(snc|sas)\b/.test(n) ? "SP" : /\b(asd|aps|onlus)\b/.test(n) ? "ASS" : null;
     tipId = cat.tipologie.find((t) => t.codice === codice)?.id;
   }
+  if (!tipId && cl.sottotipologiaIds.length) {
+    // «ditta forfettario» senza scrivere PF: la tipologia si deduce se è una sola
+    const tipDeduce = [...new Set(cat.sottotipologie.filter((s) => cl.sottotipologiaIds.includes(s.id)).map((s) => s.id_tipologia))];
+    if (tipDeduce.length === 1) tipId = tipDeduce[0];
+  }
   const tip = cat.tipologie.find((t) => t.id === tipId);
   if (!tip) return errore(`Che tipologia ha il cliente «${nome}»? Scegli tra: ${cat.tipologie.map((t) => `${t.codice} (${t.nome})`).join(", ")}.`);
-  return { intent: intent("create_client", { targetName: nomeProprio(nome), categoryName: tip.nome }) };
+
+  // sottocategoria: tra i percorsi della tipologia secondo il JSON
+  const percorsi = percorsiDi(tip.codice);
+  let candidati = percorsi;
+  if (cl.sottotipologiaIds.length) {
+    const codici = new Set(cat.sottotipologie.filter((s) => cl.sottotipologiaIds.includes(s.id)).map((s) => s.codice));
+    candidati = percorsi.filter((p) => codici.has(p.codice));
+    if (!candidati.length)
+      return errore(`Per ${tip.codice} (${tip.nome}) quella sottocategoria non esiste. Le possibili sono: ${elencoScelte(percorsi)}.`);
+  }
+  const esempio = `Esempio: «Crea cliente ${nomeProprio(nome)} ${tip.codice}${tip.codice === "PF" ? " ditta ordinario mensile" : " ordinaria mensile"}».`;
+  if (candidati.length > 1)
+    return errore(`Che sottocategoria ha «${nomeProprio(nome)}» (${tip.codice})? Scegli tra: ${elencoScelte(candidati)}. ${esempio}`);
+
+  const esito = risolviClassificazione({ tip: tip.codice, codice: candidati[0].codice, periodicita: cl.periodicita || null });
+  if (esito.errore) return errore(`${esito.errore} ${esempio}`);
+
+  return {
+    intent: intent("create_client", {
+      targetName: nomeProprio(nome),
+      categoryName: tip.nome,
+      subcategoryCode: esito.percorso.codice,
+      clientPeriodicity: esito.periodicita,
+      hasAccounting: cl.contabilita === true,
+      year: cl.year || null,
+    }),
+  };
 }
 
 function creaScadenzaStudio(orig, ex0, cat) {

@@ -86,9 +86,9 @@ const SOTTOTIPO_MAP = {
 
 const TIPOLOGIE_INFO = {
   PF: { color: "#5b8df6", desc: "Persona Fisica", icon: "👤" },
-  SP: { color: "#fbbf24", desc: "Società di Persone", icon: "🤝" },
+  SP: { color: "#a78bfa", desc: "Società di Persone", icon: "🤝" },
   SC: { color: "#34d399", desc: "Società di Capitali", icon: "🏢" },
-  ASS: { color: "#f472b6", desc: "Associazione", icon: "🏛️" },
+  ASS: { color: "#fbbf24", desc: "Associazione", icon: "🏛️" },
 };
 
 const REGIMI_ANNUALI = ["forfettario"];
