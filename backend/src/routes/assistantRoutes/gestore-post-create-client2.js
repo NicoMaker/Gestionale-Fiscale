@@ -25,7 +25,7 @@ function gestorePostCreateClient2(ctx26, ctx25) {
       anno: ctx25.action.year,
       contabilita: 0,
     });
-    ctx26.message = `Cliente “${ctx25.action.name}” creato (scheda ${id}).`;
+    ctx26.message = `Cliente “${ctx25.action.name}” creato.`;
     ctx25.req.app.get("io")?.emit("broadcast:clienti_updated");
   } else if (ctx25.action.operation === "create_note") {
     if (
@@ -51,7 +51,7 @@ function gestorePostCreateClient2(ctx26, ctx25) {
       priorita: ctx25.action.priority,
       completato: 0,
     });
-    ctx26.message = `Scadenza “${ctx25.action.title}” creata (scheda ${id}).`;
+    ctx26.message = `Scadenza “${ctx25.action.title}” creata.`;
     ctx25.req.app.get("io")?.emit("broadcast:appunti_updated");
   } else if (ctx25.action.operation === "create_document") {
     if (
@@ -75,7 +75,7 @@ function gestorePostCreateClient2(ctx26, ctx25) {
       contenuto: ctx25.action.content || null,
       id_cliente: ctx25.action.clientId,
     });
-    ctx26.message = `Nota ${ctx25.action.type === "studio" ? "dello studio" : "cliente"} creata${ctx25.action.title ? `: “${ctx25.action.title}”` : ""} (scheda ${id}).`;
+    ctx26.message = `Nota ${ctx25.action.type === "studio" ? "dello studio" : "cliente"} creata${ctx25.action.title ? `: “${ctx25.action.title}”` : ""}.`;
     ctx25.req.app.get("io")?.emit("broadcast:pagina_bianca_updated");
   } else if (ctx25.action.operation === "create_adempimento") {
     const duplicate = queryOne(

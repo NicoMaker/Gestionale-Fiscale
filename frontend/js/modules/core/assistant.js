@@ -1,3 +1,16 @@
+// ═══════════════════════════════════════════════════════════════
+// ASSISTANT.JS — Chatbot «Chiedi al gestionale»
+//
+// Funziona interamente in locale: il testo viene interpretato dal
+// backend del gestionale (backend/src/assistant) e i dati arrivano dal
+// database del programma. Nessun servizio esterno, nessun download.
+//
+// Cosa fa:
+//  • cerca e mostra dati (clienti, scadenze, adempimenti, note…)
+//  • apre pagine e schede (anche il cliente giusto nello Scadenzario)
+//  • spiega gli acronimi (F24, LIPE, CU, PF…) e contiene una guida
+//  • prepara modifiche che si applicano solo dopo la conferma
+// ═══════════════════════════════════════════════════════════════
 (function () {
   "use strict";
 
@@ -5,6 +18,10 @@
   if (!mount) return;
 
   const history = [];
+  let ultimiFiltri = null; // ultima ricerca: serve per domande di seguito («e per il 2025?»)
+  const cronologiaInput = [];
+  let posCronologia = -1;
+
   const pageLabels = {
     dashboard: "Dashboard",
     clienti: "Clienti",
@@ -18,17 +35,15 @@
     cestino: "Cestino",
     scorciatoie: "Scorciatoie",
   };
-  const pageByEntity = {
-    clienti: "clienti",
-    configurazioni: "clienti",
-    scadenze: "scadenzario_globale",
-    adempimenti: "adempimenti",
-    appunti: "appunti",
-    note: "pagina_bianca",
-    tipologie: "tipologie",
-    sottotipologie: "tipologie",
-    cestino: "cestino",
-  };
+
+  const SUGGERIMENTI = [
+    ["Scadenze da fare", "Scadenze da fare"],
+    ["Scadute", "Adempimenti scaduti"],
+    ["Quanti clienti ho?", "Quanti clienti ho?"],
+    ["Riepilogo", "Riepilogo del gestionale"],
+    ["Cosa significa LIPE?", "Cosa significa LIPE?"],
+    ["Guida", "Guida"],
+  ];
 
   mount.innerHTML = `
     <button class="assistant-launcher" id="assistant-launcher" type="button" aria-controls="assistant-panel" aria-expanded="false">
@@ -42,37 +57,16 @@
           <div class="assistant-panel-title">Assistente</div>
         </div>
         <div class="assistant-header-actions">
-          <button class="assistant-icon-button" id="assistant-clear" type="button" aria-label="Nuova conversazione">Nuova chat</button>
-          <button class="assistant-icon-button" id="assistant-close" type="button" aria-label="Chiudi assistente">Chiudi</button>
+          <button class="assistant-icon-button" id="assistant-guide" type="button" aria-label="Apri la guida dell’assistente">Guida</button>
+          <button class="assistant-icon-button" id="assistant-clear" type="button" aria-label="Nuova conversazione">Nuova</button>
+          <button class="assistant-icon-button" id="assistant-close" type="button" aria-label="Chiudi assistente">✕</button>
         </div>
       </header>
-      <div class="assistant-privacy">
-        I messaggi e le ultime battute vengono inviati a Vercel AI Gateway per interpretare la richiesta. I record trovati restano nel gestionale e non vengono inviati al modello.
-        <label class="assistant-consent-label"><input id="assistant-consent" type="checkbox"><span>Ho letto e acconsento all’invio del testo della chat per l’elaborazione.</span></label>
-      </div>
-      <details class="assistant-guide">
-        <summary>Come si usa l’assistente</summary>
-        <div class="assistant-guide-content">
-          <p><strong>1. Scrivi una richiesta</strong> in modo semplice, ad esempio: “Apri Clienti”, “Mostrami gli adempimenti aperti” o “Riepiloga le scadenze di Rossi”.</p>
-          <p><strong>2. Controlla la risposta.</strong> Per le ricerche puoi consultare i risultati e aprire la sezione relativa; se ci sono altri record, usa “Carica altri risultati”.</p>
-          <p><strong>3. Conferma le operazioni.</strong> Le modifiche vengono prima proposte: verifica i dettagli e premi “Conferma e applica” solo se sono corretti. Puoi sempre annullare.</p>
-          <p>Per iniziare, seleziona il consenso all’invio del testo della chat. Usa “Nuova chat” per ricominciare e “Chiudi” per terminare.</p>
-        </div>
-      </details>
-      <div class="assistant-messages" id="assistant-messages" role="log" aria-live="polite" aria-relevant="additions text">
-        <div class="assistant-welcome" id="assistant-welcome">
-          <div class="assistant-welcome-title">Cosa vuoi fare?</div>
-          <div class="assistant-welcome-copy">Puoi cercare dati, chiedere un riepilogo, aprire una sezione o preparare un’operazione da confermare.</div>
-          <div class="assistant-suggestions">
-            <button class="assistant-suggestion" type="button" data-prompt="Apri la sezione Clienti">Apri Clienti</button>
-            <button class="assistant-suggestion" type="button" data-prompt="Mostrami gli adempimenti ancora da fare quest’anno">Adempimenti aperti</button>
-            <button class="assistant-suggestion" type="button" data-prompt="Fammi un riepilogo del gestionale">Riepilogo</button>
-          </div>
-        </div>
-      </div>
+      <div class="assistant-privacy">Funziona sul tuo computer: nessun dato esce dal gestionale. Le modifiche si applicano solo dopo la tua conferma.</div>
+      <div class="assistant-messages" id="assistant-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
       <form class="assistant-composer" id="assistant-form">
         <label class="sr-only" for="assistant-input">Scrivi cosa vuoi fare nel gestionale</label>
-        <textarea id="assistant-input" rows="1" maxlength="2000" placeholder="Cerca, chiedi o descrivi un’operazione…" required></textarea>
+        <textarea id="assistant-input" rows="1" maxlength="2000" placeholder="Es. scadenze F24 da fare, apri Rossi, cosa significa CPB…" required></textarea>
         <button class="assistant-send" id="assistant-send" type="submit">Invia</button>
       </form>
     </section>
@@ -83,147 +77,227 @@
   const messages = document.getElementById("assistant-messages");
   const input = document.getElementById("assistant-input");
   const sendButton = document.getElementById("assistant-send");
-  const consent = document.getElementById("assistant-consent");
   const form = document.getElementById("assistant-form");
 
+  // ─── utilità DOM ──────────────────────────────────────────────
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function scrollGiu() {
+    messages.scrollTop = messages.scrollHeight;
+  }
   function togglePanel(open) {
     panel.hidden = !open;
     launcher.setAttribute("aria-expanded", String(open));
-    if (open) input.focus();
-    else launcher.focus();
+    if (open) {
+      if (!messages.children.length) mostraBenvenuto();
+      input.focus();
+    } else launcher.focus();
   }
-
-  function addMessage(role, text, className) {
-    const message = document.createElement("div");
-    message.className = `assistant-message assistant-message-${role}${className ? ` ${className}` : ""}`;
-    const label = document.createElement("div");
-    label.className = "assistant-message-label";
-    label.textContent = role === "user" ? "TU" : "ASSISTENTE";
-    const content = document.createElement("div");
-    content.className = "assistant-message-text";
-    content.textContent = text;
-    message.append(label, content);
+  function addMessage(role, text) {
+    const message = el("div", `assistant-message assistant-message-${role}`);
+    message.append(el("div", "assistant-message-label", role === "user" ? "TU" : "ASSISTENTE"), el("div", "assistant-message-text", text));
     messages.appendChild(message);
-    messages.scrollTop = messages.scrollHeight;
+    scrollGiu();
     return message;
   }
-
   function addStatus(text, isError) {
-    const status = document.createElement("div");
-    status.className = isError ? "assistant-error" : "assistant-empty";
+    const status = el("div", isError ? "assistant-error" : "assistant-empty", text);
     status.setAttribute("role", isError ? "alert" : "status");
-    status.textContent = text;
     messages.appendChild(status);
-    messages.scrollTop = messages.scrollHeight;
+    scrollGiu();
     return status;
   }
+  function chipSuggerimenti(lista) {
+    const box = el("div", "assistant-suggestions");
+    lista.forEach((voce) => {
+      const [etichetta, testo] = Array.isArray(voce) ? voce : [voce, voce];
+      const b = el("button", "assistant-suggestion", etichetta);
+      b.type = "button";
+      b.addEventListener("click", () => inviaMessaggio(testo));
+      box.appendChild(b);
+    });
+    return box;
+  }
+  function mostraBenvenuto(titolo) {
+    const w = el("div", "assistant-welcome");
+    w.id = "assistant-welcome";
+    w.append(
+      el("div", "assistant-welcome-title", titolo || "Cosa vuoi fare?"),
+      el("div", "assistant-welcome-copy", "Scrivi come parleresti a un collega: capisco gli acronimi del gestionale (F24, IVA, LIPE, CU, IMU, CPB, PF, SC…). Posso cercare dati, aprire pagine e schede, spiegare termini o preparare modifiche da confermare."),
+      chipSuggerimenti(SUGGERIMENTI),
+    );
+    messages.appendChild(w);
+  }
 
+  // ─── apertura pagine e schede ─────────────────────────────────
+  function cliccaNav(page) {
+    const navItem = document.querySelector(`.nav-item[data-page="${page}"]`);
+    if (navItem) navItem.click();
+  }
+  function apriDestinazione(dest) {
+    if (!dest || !dest.page) return;
+    const vai = () => {
+      cliccaNav(dest.page);
+      if (dest.page === "clienti" && dest.search) {
+        setTimeout(() => {
+          const campo = document.getElementById("global-search-clienti");
+          if (campo) {
+            campo.value = dest.search;
+            campo.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        }, 350);
+      }
+    };
+    try {
+      if (dest.anno && typeof state !== "undefined") state.anno = dest.anno;
+      if (dest.page === "scadenzario" && dest.clienteId && typeof state !== "undefined") {
+        const id = Number(dest.clienteId);
+        const daLista = (state.clienti || []).find((c) => c.id === id);
+        if (typeof socket !== "undefined" && socket && socket.emit) {
+          let fatto = false;
+          const chiudi = () => {
+            if (fatto) return;
+            fatto = true;
+            if (!state.selectedCliente || state.selectedCliente.id !== id) state.selectedCliente = daLista || state.selectedCliente;
+            vai();
+          };
+          socket.once("res:cliente", ({ success, data }) => {
+            if (success && data) {
+              state.selectedCliente = data;
+              state.adpInseriti = [];
+            }
+            chiudi();
+          });
+          socket.emit("get:cliente", { id, anno: state.anno });
+          setTimeout(chiudi, 1500);
+          return;
+        }
+        if (daLista) {
+          state.selectedCliente = daLista;
+          state.adpInseriti = [];
+        }
+      }
+    } catch (e) {
+      console.warn("[assistente] apertura scheda:", e);
+    }
+    vai();
+  }
+  function bottoneApri(parent, dest, testo) {
+    const b = el("button", "assistant-quiet-button", testo || `Apri ${pageLabels[dest.page] || ""}`);
+    b.type = "button";
+    b.addEventListener("click", () => {
+      apriDestinazione(dest);
+      if (window.matchMedia("(max-width: 700px)").matches) togglePanel(false);
+    });
+    parent.appendChild(b);
+    return b;
+  }
+
+  // ─── formattazione tabelle ────────────────────────────────────
+  function titoloColonna(nome) {
+    const t = nome.replaceAll("_", " ");
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  const COLONNE_NUMERICHE = new Set(["totale", "aperte", "completate", "clienti", "clienti attivi", "valore", "adempimenti aperti", "assegnati nell anno", "importo"]);
   function formatValue(value) {
     if (value === null || value === undefined || value === "") return "—";
     if (typeof value === "boolean") return value ? "Sì" : "No";
-    if (value === 1) return "Sì";
-    if (value === 0) return "No";
     return String(value);
   }
-
-  function appendResultRows(body, rows, columns) {
+  function celle(tr, row, colonne) {
+    colonne.forEach((colonna) => {
+      const td = document.createElement("td");
+      const v = formatValue(row[colonna]);
+      td.textContent = v;
+      td.title = v;
+      if (colonna === "stato") {
+        td.classList.add("as-stato");
+        const chiave = v.toLowerCase().replace(/[^a-zà-ù]+/g, "-");
+        td.dataset.stato = chiave;
+      }
+      if (typeof v === "string" && v.includes("⚠")) td.classList.add("as-scaduta");
+      if (COLONNE_NUMERICHE.has(colonna.replaceAll("_", " "))) td.classList.add("as-num");
+      tr.appendChild(td);
+    });
+  }
+  function righe(body, rows, colonne) {
     rows.forEach((row) => {
       const tr = document.createElement("tr");
-      columns.forEach((column) => {
-        const td = document.createElement("td");
-        td.textContent = formatValue(row[column]);
-        tr.appendChild(td);
-      });
+      celle(tr, row, colonne);
+      if (row._clienteId) {
+        tr.classList.add("as-riga-apribile");
+        tr.title = "Clic per aprire lo scadenzario del cliente";
+        tr.addEventListener("click", () => {
+          apriDestinazione({ page: "scadenzario", clienteId: row._clienteId, anno: row._anno });
+          if (window.matchMedia("(max-width: 700px)").matches) togglePanel(false);
+        });
+      }
       body.appendChild(tr);
     });
   }
 
-  function appendNavigationButton(parent, page) {
-    if (!pageLabels[page]) return;
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "assistant-quiet-button";
-    button.textContent = `Apri ${pageLabels[page]}`;
-    button.addEventListener("click", () => {
-      const navItem = document.querySelector(`.nav-item[data-page="${page}"]`);
-      if (navItem) navItem.click();
-      togglePanel(false);
-    });
-    parent.appendChild(button);
-  }
-
-  function appendResult(result) {
+  function aggiungiRisultato(result) {
     if (!result || !Array.isArray(result.rows)) return;
-    const card = document.createElement("section");
-    card.className = "assistant-result assistant-print-selected";
-    card.setAttribute("aria-label", result.label || "Risultati della ricerca");
-    const title = document.createElement("div");
-    title.className = "assistant-result-title";
-    title.textContent = result.label || "Risultati";
-    card.appendChild(title);
+    if (result.continuation) ultimiFiltri = result.continuation;
+    const card = el("section", "assistant-result assistant-print-selected");
+    card.setAttribute("aria-label", result.label || "Risultati");
+    card.appendChild(el("div", "assistant-result-title", result.label || "Risultati"));
 
-    let columns = [];
+    let colonne = [];
     let body = null;
     if (!result.rows.length) {
-      const empty = document.createElement("p");
-      empty.className = "assistant-empty";
-      empty.textContent = "Nessun record corrisponde ai criteri richiesti.";
-      card.appendChild(empty);
+      card.appendChild(el("p", "assistant-empty", "Nessun record corrisponde ai criteri richiesti."));
     } else {
-      const wrap = document.createElement("div");
-      wrap.className = "assistant-table-wrap";
-      const table = document.createElement("table");
-      table.className = "assistant-table";
-      columns = Object.keys(result.rows[0]);
+      const wrap = el("div", "assistant-table-wrap");
+      const table = el("table", "assistant-table");
+      colonne = Object.keys(result.rows[0]).filter((k) => !k.startsWith("_"));
       const head = document.createElement("thead");
-      const headingRow = document.createElement("tr");
-      columns.forEach((column) => {
-        const cell = document.createElement("th");
-        cell.scope = "col";
-        cell.textContent = column.replaceAll("_", " ");
-        headingRow.appendChild(cell);
+      const hr = document.createElement("tr");
+      colonne.forEach((c) => {
+        const th = el("th", COLONNE_NUMERICHE.has(c.replaceAll("_", " ")) ? "as-num" : "", titoloColonna(c));
+        th.scope = "col";
+        hr.appendChild(th);
       });
-      head.appendChild(headingRow);
+      head.appendChild(hr);
       body = document.createElement("tbody");
-      appendResultRows(body, result.rows, columns);
+      righe(body, result.rows, colonne);
       table.append(head, body);
       wrap.appendChild(table);
       card.appendChild(wrap);
+      if (result.rows.some((r) => r._clienteId)) card.appendChild(el("p", "assistant-result-footnote", "Tocca una riga per aprire lo scadenzario di quel cliente."));
     }
 
     let footnote = null;
     if (result.truncated) {
-      footnote = document.createElement("p");
-      footnote.className = "assistant-result-footnote";
-      footnote.textContent = `Mostrati ${result.rows.length} risultati. Carica gli altri per consultare l’intero archivio.`;
+      footnote = el("p", "assistant-result-footnote", `Mostrati ${result.rows.length} risultati. Carica gli altri per consultare l’intero archivio.`);
       card.appendChild(footnote);
     }
 
-    const actions = document.createElement("div");
-    actions.className = "assistant-result-actions";
-    const printButton = document.createElement("button");
-    printButton.type = "button";
-    printButton.className = "assistant-quiet-button";
-    printButton.textContent = "Stampa risultati";
-    printButton.addEventListener("click", () => {
-      document.querySelectorAll(".assistant-print-selected").forEach((node) => node.classList.remove("assistant-print-selected"));
+    const azioni = el("div", "assistant-result-actions");
+    const stampa = el("button", "assistant-quiet-button", "Stampa risultati");
+    stampa.type = "button";
+    stampa.addEventListener("click", () => {
+      document.querySelectorAll(".assistant-print-selected").forEach((n) => n.classList.remove("assistant-print-selected"));
       card.classList.add("assistant-print-selected");
       document.body.classList.add("assistant-print-mode");
       window.addEventListener("afterprint", () => document.body.classList.remove("assistant-print-mode"), { once: true });
       window.print();
     });
-    actions.appendChild(printButton);
-    const currentResultPage = pageByEntity[result.entity];
-    if (currentResultPage) appendNavigationButton(actions, currentResultPage);
+    azioni.appendChild(stampa);
+    if (result.page) {
+      const dest = { page: result.clienteId && result.entity === "scadenze" ? "scadenzario" : result.page, clienteId: result.clienteId, anno: result.continuation?.year };
+      bottoneApri(azioni, dest, `Apri ${pageLabels[dest.page] || ""}`);
+    }
     if (result.truncated && body && result.continuation) {
       let nextOffset = result.nextOffset;
-      let hasMore = true;
-      const loadMore = document.createElement("button");
-      loadMore.type = "button";
-      loadMore.className = "assistant-quiet-button";
-      loadMore.textContent = "Carica altri risultati";
-      loadMore.addEventListener("click", async () => {
-        loadMore.disabled = true;
+      const altri = el("button", "assistant-quiet-button", "Carica altri risultati");
+      altri.type = "button";
+      altri.addEventListener("click", async () => {
+        altri.disabled = true;
         try {
           const response = await fetch("/api/assistant/search-more", {
             method: "POST",
@@ -233,49 +307,69 @@
           });
           const data = await response.json();
           if (!response.ok) throw new Error(data.error || "Impossibile caricare altri risultati.");
-          appendResultRows(body, data.result.rows, columns);
+          righe(body, data.result.rows, colonne);
           nextOffset = data.result.nextOffset;
-          hasMore = data.result.truncated;
-          footnote.textContent = hasMore
-            ? `Mostrati ${nextOffset} risultati. Carica gli altri per consultare l’intero archivio.`
-            : `Archivio consultato: ${nextOffset} risultati.`;
-          if (hasMore) loadMore.disabled = false;
-          else loadMore.remove();
-          messages.scrollTop = messages.scrollHeight;
+          footnote.textContent = data.result.truncated ? `Mostrati ${nextOffset} risultati. Carica gli altri per consultare l’intero archivio.` : `Archivio consultato: ${nextOffset} risultati.`;
+          if (data.result.truncated) altri.disabled = false;
+          else altri.remove();
+          scrollGiu();
         } catch (error) {
-          loadMore.disabled = false;
+          altri.disabled = false;
           footnote.textContent = error.message || "Impossibile caricare altri risultati.";
         }
       });
-      actions.appendChild(loadMore);
+      azioni.appendChild(altri);
     }
-    card.appendChild(actions);
+    card.appendChild(azioni);
     messages.appendChild(card);
-    messages.scrollTop = messages.scrollHeight;
+    scrollGiu();
   }
 
-  function appendProposal(proposal) {
-    const card = document.createElement("section");
-    card.className = "assistant-action-card";
-    const title = document.createElement("div");
-    title.className = "assistant-action-title";
-    title.textContent = proposal.permanent ? "Conferma eliminazione definitiva" : proposal.destructive ? "Conferma eliminazione" : "Conferma operazione";
-    const description = document.createElement("p");
-    description.className = "assistant-action-description";
-    description.textContent = proposal.description;
-    const actions = document.createElement("div");
-    actions.className = "assistant-result-actions";
-    const confirmButton = document.createElement("button");
-    confirmButton.className = "assistant-confirm-button";
-    confirmButton.type = "button";
-    confirmButton.textContent = proposal.permanent ? "Conferma eliminazione definitiva" : proposal.destructive ? "Conferma eliminazione" : "Conferma e applica";
-    const cancelButton = document.createElement("button");
-    cancelButton.className = "assistant-quiet-button";
-    cancelButton.type = "button";
-    cancelButton.textContent = "Annulla";
-    confirmButton.addEventListener("click", async () => {
-      confirmButton.disabled = true;
-      cancelButton.disabled = true;
+  // ─── guida dentro la chat ─────────────────────────────────────
+  function aggiungiGuida(guida) {
+    const card = el("section", "assistant-result as-guida");
+    card.appendChild(el("div", "assistant-result-title", guida.titolo || "Guida"));
+    card.appendChild(el("p", "as-guida-intro", guida.intro || ""));
+    (guida.sezioni || []).forEach((s) => {
+      const det = document.createElement("details");
+      det.className = "as-guida-sezione";
+      det.open = (guida.sezioni || [])[0] === s;
+      det.appendChild(el("summary", "", s.titolo));
+      det.appendChild(chipSuggerimenti(s.esempi));
+      card.appendChild(det);
+    });
+    if (guida.note?.length) {
+      const ul = el("ul", "as-guida-note");
+      guida.note.forEach((n) => ul.appendChild(el("li", "", n)));
+      card.appendChild(ul);
+    }
+    const azioni = el("div", "assistant-result-actions");
+    const pdf = el("button", "assistant-quiet-button", "Apri il manuale PDF");
+    pdf.type = "button";
+    pdf.addEventListener("click", apriManuale);
+    azioni.appendChild(pdf);
+    card.appendChild(azioni);
+    messages.appendChild(card);
+    scrollGiu();
+  }
+  function apriManuale() {
+    if (typeof window.apriGuida === "function") window.apriGuida();
+    else window.open("/manuale-utente-gestionale.pdf", "_blank", "noopener");
+  }
+
+  // ─── proposte di modifica (sempre con conferma) ───────────────
+  function aggiungiProposta(proposal) {
+    const card = el("section", "assistant-action-card");
+    const titolo = proposal.permanent ? "Conferma eliminazione definitiva" : proposal.destructive ? "Conferma eliminazione" : "Conferma operazione";
+    const descrizione = el("p", "assistant-action-description", proposal.description);
+    const azioni = el("div", "assistant-result-actions");
+    const conferma = el("button", "assistant-confirm-button", proposal.permanent ? "Conferma eliminazione definitiva" : proposal.destructive ? "Conferma eliminazione" : "Conferma e applica");
+    conferma.type = "button";
+    const annulla = el("button", "assistant-quiet-button", "Annulla");
+    annulla.type = "button";
+    conferma.addEventListener("click", async () => {
+      conferma.disabled = true;
+      annulla.disabled = true;
       try {
         const response = await fetch("/api/assistant/confirm", {
           method: "POST",
@@ -286,68 +380,75 @@
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Operazione non riuscita.");
         card.replaceChildren();
-        const success = document.createElement("p");
-        success.className = "assistant-success";
-        success.setAttribute("role", "status");
-        success.textContent = data.message;
-        card.appendChild(success);
+        const ok = el("p", "assistant-success", data.message);
+        ok.setAttribute("role", "status");
+        card.appendChild(ok);
         history.push({ role: "assistant", content: data.message });
         if (history.length > 12) history.splice(0, history.length - 12);
+        aggiornaPaginaCorrente();
       } catch (error) {
         card.replaceChildren();
-        const failure = document.createElement("p");
-        failure.className = "assistant-error";
-        failure.setAttribute("role", "alert");
-        failure.textContent = error.message;
-        card.appendChild(failure);
+        const ko = el("p", "assistant-error", error.message);
+        ko.setAttribute("role", "alert");
+        card.appendChild(ko);
       }
     });
-    cancelButton.addEventListener("click", () => {
+    annulla.addEventListener("click", () => {
       card.remove();
       addStatus("Operazione annullata. Nessuna modifica è stata applicata.");
     });
-    actions.append(confirmButton, cancelButton);
-    card.append(title, description, actions);
+    azioni.append(conferma, annulla);
+    card.append(el("div", "assistant-action-title", titolo), descrizione, azioni);
     messages.appendChild(card);
-    messages.scrollTop = messages.scrollHeight;
+    scrollGiu();
+  }
+  // dopo una modifica ridisegna la pagina aperta, così i dati sono subito aggiornati
+  function aggiornaPaginaCorrente() {
+    try {
+      if (typeof renderPage === "function" && typeof state !== "undefined" && state.page) setTimeout(() => renderPage(state.page), 400);
+    } catch (e) {
+      /* il refresh è solo di cortesia */
+    }
   }
 
-  async function submitMessage(text) {
-    if (!consent.checked) {
-      addStatus("Per continuare, leggi l’informativa e seleziona la casella di consenso.", true);
-      consent.focus();
-      return;
-    }
-    const cleanText = String(text || "").trim();
-    if (!cleanText) return;
-
+  // ─── invio messaggio ──────────────────────────────────────────
+  async function inviaMessaggio(testo) {
+    const pulito = String(testo || "").trim();
+    if (!pulito) return;
     document.getElementById("assistant-welcome")?.remove();
-    addMessage("user", cleanText);
+    addMessage("user", pulito);
+    cronologiaInput.push(pulito);
+    posCronologia = cronologiaInput.length;
     input.value = "";
+    autoAltezza();
     sendButton.disabled = true;
-    const pending = addStatus("Sto interpretando la richiesta…");
-    const activePage = document.querySelector(".nav-item.active")?.dataset.page || "";
+    const attesa = addStatus("Sto cercando…");
+    const paginaAttiva = document.querySelector(".nav-item.active")?.dataset.page || "";
     try {
       const response = await fetch("/api/assistant/message", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: cleanText, history: history.slice(-6), currentPage: activePage, consent: consent.checked }),
+        body: JSON.stringify({ text: pulito, history: history.slice(-6), currentPage: paginaAttiva, ultimiFiltri }),
         credentials: "same-origin",
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "La richiesta non è riuscita.");
-      pending.remove();
-      addMessage("assistant", data.reply || "Richiesta elaborata.");
-      history.push({ role: "user", content: cleanText }, { role: "assistant", content: data.reply || "" });
+      attesa.remove();
+      addMessage("assistant", data.reply || "Fatto.");
+      history.push({ role: "user", content: pulito }, { role: "assistant", content: data.reply || "" });
       if (history.length > 12) history.splice(0, history.length - 12);
-      if (data.result) appendResult(data.result);
-      if (data.proposal) appendProposal(data.proposal);
+      if (data.guida) aggiungiGuida(data.guida);
+      if (data.result) aggiungiRisultato(data.result);
+      if (data.proposal) aggiungiProposta(data.proposal);
+      if (data.suggerimenti) messages.appendChild(chipSuggerimenti(data.suggerimenti));
+      if (data.apriManuale) apriManuale();
       if (data.navigate) {
-        const navItem = document.querySelector(`.nav-item[data-page="${data.navigate}"]`);
-        if (navItem) navItem.click();
+        apriDestinazione(data.navigate);
+        if (window.matchMedia("(max-width: 700px)").matches) togglePanel(false);
       }
+      scrollGiu();
     } catch (error) {
-      pending.remove();
+      attesa.remove();
       addStatus(error.message || "Si è verificato un errore.", true);
     } finally {
       sendButton.disabled = false;
@@ -355,41 +456,43 @@
     }
   }
 
+  function autoAltezza() {
+    input.style.height = "auto";
+    input.style.height = `${Math.min(input.scrollHeight, 120)}px`;
+  }
+
+  // ─── eventi ───────────────────────────────────────────────────
   launcher.addEventListener("click", () => togglePanel(panel.hidden));
   document.getElementById("assistant-close").addEventListener("click", () => togglePanel(false));
+  document.getElementById("assistant-guide").addEventListener("click", () => inviaMessaggio("Guida"));
   document.getElementById("assistant-clear").addEventListener("click", () => {
     history.length = 0;
+    ultimiFiltri = null;
     messages.replaceChildren();
-    const welcome = document.createElement("div");
-    welcome.className = "assistant-welcome";
-    welcome.id = "assistant-welcome";
-    const title = document.createElement("div");
-    title.className = "assistant-welcome-title";
-    title.textContent = "Nuova conversazione";
-    const copy = document.createElement("div");
-    copy.className = "assistant-welcome-copy";
-    copy.textContent = "Puoi chiedere una ricerca, un riepilogo, una sezione o un’operazione da confermare.";
-    welcome.append(title, copy);
-    messages.appendChild(welcome);
+    mostraBenvenuto("Nuova conversazione");
     input.focus();
   });
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    submitMessage(input.value);
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    inviaMessaggio(input.value);
   });
-  input.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
-      event.preventDefault();
-      submitMessage(input.value);
+  input.addEventListener("input", autoAltezza);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault();
+      inviaMessaggio(input.value);
+    } else if (e.key === "ArrowUp" && !input.value && cronologiaInput.length) {
+      e.preventDefault();
+      posCronologia = Math.max(0, posCronologia - 1);
+      input.value = cronologiaInput[posCronologia] || "";
+    } else if (e.key === "ArrowDown" && posCronologia < cronologiaInput.length) {
+      posCronologia += 1;
+      input.value = cronologiaInput[posCronologia] || "";
     }
   });
-  mount.querySelectorAll("[data-prompt]").forEach((button) => {
-    button.addEventListener("click", () => {
-      input.value = button.dataset.prompt || "";
-      input.focus();
-    });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !panel.hidden) togglePanel(false);
   });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !panel.hidden) togglePanel(false);
-  });
+
+  window.GF_ASSISTENTE = { apri: () => togglePanel(true), chiedi: (t) => { togglePanel(true); inviaMessaggio(t); } };
 })();

@@ -3,11 +3,8 @@
 function personalizza_caricaFont(id) {
   const f = personalizza_FONTS[id];
   if (!f || !f.gf || personalizza__fontCaricati.has(id)) return;
+  // Nessun font scaricato da internet: il programma usa i font installati nel sistema.
   personalizza__fontCaricati.add(id);
-  const l = document.createElement("link");
-  l.rel = "stylesheet";
-  l.href = "https://fonts.googleapis.com/css2?family=" + f.gf + "&display=swap";
-  document.head.appendChild(l);
 }
 
 function personalizza_PRESETSDati1() {

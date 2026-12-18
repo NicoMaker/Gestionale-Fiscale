@@ -11,7 +11,7 @@
    coerenza con i token esistenti. Caricato per ultimo: vince senza
    bisogno di !important diffusi.
    ════════════════════════════════════════════════════════════════ */
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
+/* font di sistema: nessun caricamento esterno */
 
 :root {
   /* Accenti raffinati v3 — smeraldo scrivania + ottone caldo */

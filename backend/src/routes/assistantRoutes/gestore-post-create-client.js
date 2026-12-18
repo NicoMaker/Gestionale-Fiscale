@@ -1,6 +1,8 @@
 const { gestorePostCreateClientParte1, gestorePostParte1 } = require("./gestore-post-parte1");
 const { gestorePostCreateClient2, gestorePostCreateClientParte3 } = require("./gestore-post-create-client2");
-const { router } = require("./router");
+const { router, pendingActions } = require("./router");
+const { cleanInput } = require("./search-data-parte3");
+const { applicaSetStato } = require("../../assistant/azioni");
 const { requireSameOrigin } = require("./intent-schema");
 
 function gestorePostCreateClient(ctx25) {
@@ -28,6 +30,20 @@ function gestorePostCreateClient(ctx25) {
 }
 
 router.post("/assistant/confirm", requireSameOrigin, (req, res) => {
+  // cambio di stato di un adempimento assegnato (operazione aggiunta dal motore locale)
+  const token = cleanInput(req.body?.token, 100);
+  const azione = pendingActions.get(token);
+  if (azione && azione.expiresAt > Date.now() && azione.operation === "set_status") {
+    pendingActions.delete(token);
+    try {
+      const message = applicaSetStato(azione);
+      req.app.get("io")?.emit("broadcast:scadenzario_updated", { id_cliente: azione.clienteId, anno: azione.anno });
+      return res.json({ message });
+    } catch (error) {
+      console.error("[assistant] Cambio stato non riuscito:", error.message);
+      return res.status(409).json({ error: "Non ho potuto cambiare lo stato: i periodi non esistono più. Controlla lo Scadenzario cliente." });
+    }
+  }
   const ctx25 = { req: req, res: res };
   const esito16 = gestorePostParte1(ctx25);
   if (esito16 && "v" in esito16) return esito16.v;

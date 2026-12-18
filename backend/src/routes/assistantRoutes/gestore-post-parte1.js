@@ -1,81 +1,43 @@
 const { router, pageOptions, pendingActions } = require("./router");
 const { requireSameOrigin, limitRequests } = require("./intent-schema");
-const { cleanInput, searchData, getReport } = require("./search-data-parte3");
-const { interpretMessage, prepareAction, createProposal } = require("./prepare-action-delete-adempimento-parte3");
+const { cleanInput } = require("./search-data-parte3");
+const { prepareAction, createProposal } = require("./prepare-action-delete-adempimento-parte3");
+const { analizza } = require("../../assistant/nlu");
+const { pulisciFiltri } = require("../../assistant/ricerca");
 
-router.post(
-  "/assistant/message",
-  requireSameOrigin,
-  limitRequests,
-  async (req, res) => {
-    const text = cleanInput(req.body?.text, 2000);
-    if (!text) return res.status(400).json({ error: "Scrivi una richiesta." });
-    if (req.body?.consent !== true)
-      return res.status(403).json({
-        error: "Consenti l’elaborazione del testo prima di usare l’assistente.",
-      });
-    const history = Array.isArray(req.body?.history)
-      ? req.body.history
-          .filter((item) => item && ["user", "assistant"].includes(item.role))
-          .slice(-6)
-          .map((item) => ({
-            role: item.role,
-            content: cleanInput(item.content, 500),
-          }))
-      : [];
-    const currentPage = pageOptions.includes(req.body?.currentPage)
-      ? req.body.currentPage
-      : "";
+/**
+ * POST /api/assistant/message
+ * L'assistente funziona tutto in locale: il testo viene interpretato dal motore
+ * interno (src/assistant) e i dati vengono letti dal database del gestionale.
+ */
+router.post("/assistant/message", requireSameOrigin, limitRequests, (req, res) => {
+  const text = cleanInput(req.body?.text, 2000);
+  if (!text) return res.status(400).json({ error: "Scrivi una richiesta." });
+  try {
+    const out = analizza(text, { ultimiFiltri: pulisciFiltri(req.body?.ultimiFiltri), currentPage: req.body?.currentPage });
+    const risposta = { reply: out.reply || "" };
+    if (out.result) risposta.result = out.result;
+    if (out.guida) risposta.guida = out.guida;
+    if (out.apriManuale) risposta.apriManuale = true;
+    if (out.suggerimenti) risposta.suggerimenti = out.suggerimenti;
+    if (out.navigate && pageOptions.includes(out.navigate.page)) risposta.navigate = out.navigate;
 
-    try {
-      const intent = await interpretMessage(text, history, currentPage);
-      if (
-        intent.kind === "navigate" &&
-        intent.page &&
-        pageOptions.includes(intent.page)
-      ) {
-        return res.json({
-          reply: intent.reply || `Apro la sezione ${intent.page}.`,
-          navigate: intent.page,
-        });
-      }
-      if (intent.kind === "search" && intent.entity) {
-        const result = searchData(intent);
-        return res.json({
-          reply: `${result.rows.length ? `Ho trovato ${result.rows.length}${result.truncated ? " o più" : ""} risultati.` : "Non ho trovato risultati con questi criteri."}`,
-          result,
-        });
-      }
-      if (intent.kind === "report") {
-        return res.json({
-          reply:
-            "Ecco il riepilogo calcolato sui dati presenti nel gestionale.",
-          result: getReport(intent.year),
-        });
-      }
-      if (intent.kind === "prepare_action" && intent.operation) {
-        const prepared = prepareAction(intent);
-        if (prepared.error) return res.json({ reply: prepared.error });
-        return res.json({
-          reply: "Controlla i dettagli e conferma solo se sono corretti.",
-          proposal: createProposal(prepared),
-        });
-      }
-      return res.json({
-        reply:
-          intent.reply ||
-          "Posso aiutarti a trovare dati, aprire una sezione o preparare alcune operazioni del gestionale.",
-      });
-    } catch (error) {
-      console.error("[assistant] Errore nella richiesta:", error.message);
-      const status = error.userMessage ? 503 : 502;
-      const message =
-        error.userMessage ||
-        "Non ho capito la richiesta. Prova a scriverla in modo più semplice.";
-      return res.status(status).json({ error: message });
+    if (out.intent) {
+      const prepared = prepareAction(out.intent);
+      if (!prepared || prepared.error) return res.json({ reply: prepared?.error || "Questa operazione non è disponibile dall’assistente: usa la sezione interessata." });
+      risposta.reply = "Controlla i dettagli e conferma solo se sono corretti.";
+      risposta.proposal = createProposal(prepared);
+    } else if (out.azioneEsterna) {
+      const { description, ...action } = out.azioneEsterna;
+      risposta.reply = "Controlla i dettagli e conferma solo se sono corretti.";
+      risposta.proposal = createProposal({ description, action });
     }
-  },
-);
+    return res.json(risposta);
+  } catch (error) {
+    console.error("[assistant] Errore nella richiesta:", error);
+    return res.status(500).json({ error: "Qualcosa non ha funzionato nell’assistente. Riprova con una frase più semplice." });
+  }
+});
 
 function gestorePostParte1(ctx25) {
   const token = cleanInput(ctx25.req.body?.token, 100);

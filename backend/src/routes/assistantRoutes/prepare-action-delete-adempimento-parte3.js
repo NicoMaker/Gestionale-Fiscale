@@ -1,12 +1,11 @@
 const crypto = require("crypto");
-const { interpretMessage } = require("./interpreta-ollama");
 const { prepareActionDeleteAdempimento2 } = require("./prepare-action-delete-adempimento2");
 const { prepareActionRestoreAllTrash } = require("./prepare-action-restore-all-trash");
 const { prepareActionCreateClient } = require("./prepare-action-create-adempimento");
 const { prepareActionAssignAdempimento } = require("./prepare-action-delete-document");
 const { pendingActions, ACTION_TTL_MS, router, searchMoreSchema } = require("./router");
 const { requireSameOrigin, limitRequests } = require("./intent-schema");
-const { searchData } = require("./search-data-parte3");
+const { eseguiRicerca, pulisciFiltri } = require("../../assistant/ricerca");
 
 function prepareActionDeleteAdempimentoParte3(ctx32) {
   return {
@@ -67,8 +66,10 @@ router.post(
     if (!parsed.success)
       return res.status(400).json({ error: "Criteri di ricerca non validi." });
     try {
-      const { offset, ...intent } = parsed.data;
-      return res.json({ result: searchData(intent, offset) });
+      const { offset, ...resto } = parsed.data;
+      const filtri = pulisciFiltri(resto);
+      if (!filtri) return res.status(400).json({ error: "Criteri di ricerca non validi." });
+      return res.json({ result: eseguiRicerca(filtri, offset) });
     } catch (error) {
       console.error(
         "[assistant] Errore nel caricamento dei risultati:",
@@ -81,4 +82,4 @@ router.post(
   },
 );
 
-module.exports = { prepareActionDeleteAdempimentoParte3, prepareActionDeleteAdempimento, prepareAction, createProposal, interpretMessage };
+module.exports = { prepareActionDeleteAdempimentoParte3, prepareActionDeleteAdempimento, prepareAction, createProposal };

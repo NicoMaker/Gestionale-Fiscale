@@ -9,7 +9,7 @@
     "dati": "node src/config/seed-demo.js",
     "dati:dev": "node src/config/seed-demo.js && nodemon server.js",
     "dati:start": "node src/config/seed-demo.js && node server.js",
-    "manuale": "node scripts/generate-manuale.js"
+    "test:assistente": "node scripts/test-assistente.js"
   },
   "author": "Nico Maker",
   "license": "ISC",

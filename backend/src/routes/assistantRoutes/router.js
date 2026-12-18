@@ -7,29 +7,7 @@ const MODEL = "anthropic/claude-sonnet-5.5";
 
 const SEARCH_PAGE_SIZE = 100;
 
-const searchMoreSchema = z
-  .object({
-    entity: z.enum([
-      "clienti",
-      "configurazioni",
-      "scadenze",
-      "adempimenti",
-      "appunti",
-      "note",
-      "tipologie",
-      "sottotipologie",
-      "cestino",
-    ]),
-    searchTerm: z.string().max(160).nullable().optional(),
-    year: z.number().int().min(2000).max(2100).nullable().optional(),
-    status: z
-      .enum(["da_fare", "in_corso", "completato", "text_only"])
-      .nullable()
-      .optional(),
-    activeOnly: z.boolean().nullable().optional(),
-    offset: z.number().int().min(0).max(1000000),
-  })
-  .strict();
+const searchMoreSchema = z.object({ offset: z.number().int().min(0).max(1000000) }).passthrough();
 
 const pendingActions = new Map();
 
