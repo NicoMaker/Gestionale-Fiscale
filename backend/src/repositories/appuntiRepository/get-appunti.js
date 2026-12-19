@@ -107,4 +107,11 @@ function toggleAppuntoCompletato(id, completato) {
   ]);
 }
 
-module.exports = { getAppunti, getAppunto, createAppunto, updateAppunto, deleteAppunto, toggleAppuntoCompletato };
+module.exports = {
+  getAppunti,
+  getAppunto,
+  createAppunto,
+  updateAppunto,
+  deleteAppunto,
+  toggleAppuntoCompletato,
+};

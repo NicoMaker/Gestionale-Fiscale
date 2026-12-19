@@ -59,4 +59,12 @@ function importiPer(tipo, stato) {
   return {};
 }
 
-module.exports = { dataScadTrim, dataScadSem, ANN_DUE, dataScadAnn, statoPerData, dataCompletamento, importiPer };
+module.exports = {
+  dataScadTrim,
+  dataScadSem,
+  ANN_DUE,
+  dataScadAnn,
+  statoPerData,
+  dataCompletamento,
+  importiPer,
+};

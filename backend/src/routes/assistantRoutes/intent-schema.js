@@ -1,5 +1,10 @@
 const { z } = require("zod");
-const { pageOptions, requestWindows, RATE_WINDOW_MS, RATE_LIMIT } = require("./router");
+const {
+  pageOptions,
+  requestWindows,
+  RATE_WINDOW_MS,
+  RATE_LIMIT,
+} = require("./router");
 
 const intentSchema = z
   .object({
@@ -59,7 +64,9 @@ const intentSchema = z
     subcategoryCode: z.string().max(40).nullable(),
     clientPeriodicity: z.enum(["mensile", "trimestrale", "annuale"]).nullable(),
     hasAccounting: z.boolean().nullable(),
-    adempimentoKind: z.enum(["standard", "contabilita", "checkbox", "testo", "rate"]).nullable(),
+    adempimentoKind: z
+      .enum(["standard", "contabilita", "checkbox", "testo", "rate"])
+      .nullable(),
   })
   .strict();
 

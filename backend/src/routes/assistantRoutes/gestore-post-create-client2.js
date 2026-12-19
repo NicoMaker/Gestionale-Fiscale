@@ -3,7 +3,9 @@ const clientiRepository = require("../../repositories/clientiRepository");
 const appuntiRepository = require("../../repositories/appuntiRepository");
 const adempimentiRepository = require("../../repositories/adempimentiRepository");
 const paginaBiancaRepository = require("../../repositories/paginaBiancaRepository");
-const { gestorePostCreateClient2AssignAdempimento } = require("./gestore-post-create-client2-assign-adempimento");
+const {
+  gestorePostCreateClient2AssignAdempimento,
+} = require("./gestore-post-create-client2-assign-adempimento");
 
 function gestorePostCreateClient2(ctx26, ctx25) {
   if (ctx25.action.operation === "create_client") {
@@ -20,10 +22,10 @@ function gestorePostCreateClient2(ctx26, ctx25) {
         },
       };
     const subcategory = ctx25.action.subcategoryId
-      ? queryOne("SELECT id FROM sottotipologie WHERE id = ? AND id_tipologia = ?", [
-          ctx25.action.subcategoryId,
-          ctx25.action.categoryId,
-        ])
+      ? queryOne(
+          "SELECT id FROM sottotipologie WHERE id = ? AND id_tipologia = ?",
+          [ctx25.action.subcategoryId, ctx25.action.categoryId],
+        )
       : null;
     if (ctx25.action.subcategoryId && !subcategory)
       return {

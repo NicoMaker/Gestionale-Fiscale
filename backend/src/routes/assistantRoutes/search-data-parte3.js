@@ -104,4 +104,11 @@ function fingerprintTrashItem(item) {
     .digest("hex");
 }
 
-module.exports = { searchDataParte3, searchData, getReport, cleanInput, getTrashItemLabel, fingerprintTrashItem };
+module.exports = {
+  searchDataParte3,
+  searchData,
+  getReport,
+  cleanInput,
+  getTrashItemLabel,
+  fingerprintTrashItem,
+};

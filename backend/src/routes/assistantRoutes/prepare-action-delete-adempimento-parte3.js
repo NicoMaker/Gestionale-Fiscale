@@ -1,9 +1,22 @@
 const crypto = require("crypto");
-const { prepareActionDeleteAdempimento2 } = require("./prepare-action-delete-adempimento2");
-const { prepareActionRestoreAllTrash } = require("./prepare-action-restore-all-trash");
-const { prepareActionCreateClient } = require("./prepare-action-create-adempimento");
-const { prepareActionAssignAdempimento } = require("./prepare-action-delete-document");
-const { pendingActions, ACTION_TTL_MS, router, searchMoreSchema } = require("./router");
+const {
+  prepareActionDeleteAdempimento2,
+} = require("./prepare-action-delete-adempimento2");
+const {
+  prepareActionRestoreAllTrash,
+} = require("./prepare-action-restore-all-trash");
+const {
+  prepareActionCreateClient,
+} = require("./prepare-action-create-adempimento");
+const {
+  prepareActionAssignAdempimento,
+} = require("./prepare-action-delete-document");
+const {
+  pendingActions,
+  ACTION_TTL_MS,
+  router,
+  searchMoreSchema,
+} = require("./router");
 const { requireSameOrigin, limitRequests } = require("./intent-schema");
 const { eseguiRicerca, pulisciFiltri } = require("../../assistant/ricerca");
 
@@ -68,7 +81,10 @@ router.post(
     try {
       const { offset, ...resto } = parsed.data;
       const filtri = pulisciFiltri(resto);
-      if (!filtri) return res.status(400).json({ error: "Criteri di ricerca non validi." });
+      if (!filtri)
+        return res
+          .status(400)
+          .json({ error: "Criteri di ricerca non validi." });
       return res.json({ result: eseguiRicerca(filtri, offset) });
     } catch (error) {
       console.error(
@@ -82,4 +98,9 @@ router.post(
   },
 );
 
-module.exports = { prepareActionDeleteAdempimentoParte3, prepareActionDeleteAdempimento, prepareAction, createProposal };
+module.exports = {
+  prepareActionDeleteAdempimentoParte3,
+  prepareActionDeleteAdempimento,
+  prepareAction,
+  createProposal,
+};

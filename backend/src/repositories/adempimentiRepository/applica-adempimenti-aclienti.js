@@ -1,6 +1,8 @@
 const { runQuery, queryAll, queryOne } = require("../../config/database");
 const { spostaInCestino } = require("../cestinoRepository");
-const { inserisciAdempimentoSeAssenteConDettagli } = require("./inserisci-adempimento-se-assente-con-dettagli");
+const {
+  inserisciAdempimentoSeAssenteConDettagli,
+} = require("./inserisci-adempimento-se-assente-con-dettagli");
 
 function applicaAdempimentiAClienti(adempimenti_ids, clienti_ids, anno) {
   let totaleInseriti = 0,
@@ -99,4 +101,8 @@ function eliminaAdempimentiClienteBulk(ids_righe) {
   return { eliminati };
 }
 
-module.exports = { applicaAdempimentiAClienti, eliminaAdempimentiDaClienti, eliminaAdempimentiClienteBulk };
+module.exports = {
+  applicaAdempimentiAClienti,
+  eliminaAdempimentiDaClienti,
+  eliminaAdempimentiClienteBulk,
+};

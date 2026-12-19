@@ -1,7 +1,9 @@
 const { queryAll, queryOne } = require("../../config/database");
 const adempimentiRepository = require("../../repositories/adempimentiRepository");
 const { normalize } = require("./intent-schema");
-const { gestorePostCreateClient2DeleteNoteRestoreAllTrash } = require("./gestore-post-create-client2-delete-note-restore-all-trash");
+const {
+  gestorePostCreateClient2DeleteNoteRestoreAllTrash,
+} = require("./gestore-post-create-client2-delete-note-restore-all-trash");
 
 function gestorePostCreateClient2DeleteNoteDeleteAdempimento(ctx25, ctx26) {
   if (ctx25.action.operation === "delete_adempimento") {

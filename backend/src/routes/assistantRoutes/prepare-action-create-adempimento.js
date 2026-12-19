@@ -11,7 +11,14 @@ function prepareActionCreateAdempimento(ctx30) {
     );
     const type = ctx30.ctx24.intent.adempimentoType;
     const kind = ctx30.ctx24.intent.adempimentoKind || "standard";
-    const kindLabel = { standard: "", contabilita: " di tipo contabilità", checkbox: " di tipo checkbox (fatto / non fatto)", testo: " di solo testo", rate: " con rate" }[kind] || "";
+    const kindLabel =
+      {
+        standard: "",
+        contabilita: " di tipo contabilità",
+        checkbox: " di tipo checkbox (fatto / non fatto)",
+        testo: " di solo testo",
+        rate: " con rate",
+      }[kind] || "";
     if (name.length < 2 || !/[a-z0-9]/i.test(name) || !type)
       return {
         v: {

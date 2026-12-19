@@ -3,7 +3,9 @@ const clientiRepository = require("../../repositories/clientiRepository");
 const appuntiRepository = require("../../repositories/appuntiRepository");
 const adempimentiRepository = require("../../repositories/adempimentiRepository");
 const { normalize } = require("./intent-schema");
-const { gestorePostCreateClient2DeleteNote } = require("./gestore-post-create-client2-delete-note");
+const {
+  gestorePostCreateClient2DeleteNote,
+} = require("./gestore-post-create-client2-delete-note");
 
 function gestorePostCreateClient2AssignAdempimento(ctx25, ctx26) {
   if (ctx25.action.operation === "assign_adempimento") {

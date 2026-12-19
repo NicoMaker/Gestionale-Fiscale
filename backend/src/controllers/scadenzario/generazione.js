@@ -8,7 +8,10 @@ module.exports = function registerGenerazione(io, socket) {
       io.emit("broadcast:stats_updated", { anno });
       socket.emit("res:genera:scadenzario", { success: true, inseriti });
     } catch (e) {
-      socket.emit("res:genera:scadenzario", { success: false, error: e.message });
+      socket.emit("res:genera:scadenzario", {
+        success: false,
+        error: e.message,
+      });
     }
   });
 

@@ -1,6 +1,10 @@
 const cestinoRepository = require("../../repositories/cestinoRepository");
 const { RESTORABLE_TRASH_TABLES } = require("./router");
-const { fingerprintTrashItem, cleanInput, getTrashItemLabel } = require("./search-data-parte3");
+const {
+  fingerprintTrashItem,
+  cleanInput,
+  getTrashItemLabel,
+} = require("./search-data-parte3");
 const { findTrashItem } = require("./find-trash-item");
 
 function prepareActionRestoreAllTrash(ctx32) {

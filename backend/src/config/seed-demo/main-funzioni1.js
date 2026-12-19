@@ -1,6 +1,13 @@
 const D = require("../demo-data"); // ← tutti i dati inventati stanno qui
 const { dataScadMese } = require("./cf-dispari");
-const { dataScadTrim, dataScadSem, dataScadAnn, statoPerData, importiPer, dataCompletamento } = require("./data-scad-trim");
+const {
+  dataScadTrim,
+  dataScadSem,
+  dataScadAnn,
+  statoPerData,
+  importiPer,
+  dataCompletamento,
+} = require("./data-scad-trim");
 
 function mainFunzioni1(ctx18) {
   ctx18.periodiDi = function periodiDi(a, anno, cod) {

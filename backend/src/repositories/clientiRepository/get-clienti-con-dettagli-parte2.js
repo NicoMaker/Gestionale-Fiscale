@@ -1,4 +1,6 @@
-const { getClientiConDettagliRamoCorpo } = require("./get-clienti-con-dettagli-ramo-corpo");
+const {
+  getClientiConDettagliRamoCorpo,
+} = require("./get-clienti-con-dettagli-ramo-corpo");
 
 function getClientiConDettagliParte2(ctx22) {
   if (

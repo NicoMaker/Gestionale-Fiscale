@@ -95,4 +95,14 @@ function dataScadMese(anno, mese) {
   return `${a}-${pad(m)}-16`;
 }
 
-module.exports = { CF_DISPARI, CF_RESTO, consonanti, vocali, cfCognome, cfNome, calcolaCodiceFiscale, pad, dataScadMese };
+module.exports = {
+  CF_DISPARI,
+  CF_RESTO,
+  consonanti,
+  vocali,
+  cfCognome,
+  cfNome,
+  calcolaCodiceFiscale,
+  pad,
+  dataScadMese,
+};

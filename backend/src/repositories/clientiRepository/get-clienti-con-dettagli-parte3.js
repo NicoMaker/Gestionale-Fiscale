@@ -4,8 +4,13 @@ const {
   queryAll,
   queryOne,
 } = require("../../config/database");
-const { getConfigCorrente, getClientiConDettagliParte1 } = require("./get-config-cliente-per-anno");
-const { getClientiConDettagliParte2 } = require("./get-clienti-con-dettagli-parte2");
+const {
+  getConfigCorrente,
+  getClientiConDettagliParte1,
+} = require("./get-config-cliente-per-anno");
+const {
+  getClientiConDettagliParte2,
+} = require("./get-clienti-con-dettagli-parte2");
 
 function getClientiConDettagliParte3(ctx22) {
   if (ctx22.filtri.search?.trim()) {
@@ -104,4 +109,9 @@ function getConfigStoricoCliente(id_cliente) {
   );
 }
 
-module.exports = { getClientiConDettagliParte3, getClientiConDettagli, getClienteConDettagli, getConfigStoricoCliente };
+module.exports = {
+  getClientiConDettagliParte3,
+  getClientiConDettagli,
+  getClienteConDettagli,
+  getConfigStoricoCliente,
+};

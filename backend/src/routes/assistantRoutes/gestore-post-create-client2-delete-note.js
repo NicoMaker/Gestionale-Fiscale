@@ -2,7 +2,9 @@ const { queryAll, queryOne } = require("../../config/database");
 const appuntiRepository = require("../../repositories/appuntiRepository");
 const paginaBiancaRepository = require("../../repositories/paginaBiancaRepository");
 const { normalize } = require("./intent-schema");
-const { gestorePostCreateClient2DeleteNoteDeleteAdempimento } = require("./gestore-post-create-client2-delete-note-delete-adempimento");
+const {
+  gestorePostCreateClient2DeleteNoteDeleteAdempimento,
+} = require("./gestore-post-create-client2-delete-note-delete-adempimento");
 
 function gestorePostCreateClient2DeleteNote(ctx25, ctx26) {
   if (ctx25.action.operation === "delete_note") {

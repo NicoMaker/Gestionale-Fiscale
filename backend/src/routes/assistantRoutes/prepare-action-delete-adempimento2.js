@@ -1,7 +1,10 @@
 const { queryAll, queryOne } = require("../../config/database");
 const adempimentiRepository = require("../../repositories/adempimentiRepository");
 const { cleanInput } = require("./search-data-parte3");
-const { findExactActiveClient, findExactAdempimento } = require("./find-exact-active-client");
+const {
+  findExactActiveClient,
+  findExactAdempimento,
+} = require("./find-exact-active-client");
 
 function prepareActionDeleteAdempimento2(ctx32) {
   if (ctx32.ctx24.operation === "delete_adempimento") {

@@ -1,6 +1,9 @@
 const { queryAll, queryOne } = require("../../config/database");
 const cestinoRepository = require("../../repositories/cestinoRepository");
-const { fingerprintTrashItem, getTrashItemLabel } = require("./search-data-parte3");
+const {
+  fingerprintTrashItem,
+  getTrashItemLabel,
+} = require("./search-data-parte3");
 
 function gestorePostCreateClient2DeleteNoteDeleteTrashItem(ctx25, ctx26) {
   if (ctx25.action.operation === "delete_trash_item") {

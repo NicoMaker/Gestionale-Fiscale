@@ -22,7 +22,9 @@ function citato(tipo, text) {
   const frase = ` ${semplice(text)} `;
   return (
     nomi(tipo)
-      .filter((n) => semplice(n).length > 1 && frase.includes(` ${semplice(n)} `))
+      .filter(
+        (n) => semplice(n).length > 1 && frase.includes(` ${semplice(n)} `),
+      )
       .sort((a, b) => b.length - a.length)[0] || null
   );
 }
@@ -32,7 +34,8 @@ function citato(tipo, text) {
  * (i nomi possono contenere a loro volta "a", "di", "da").
  */
 function coppia(text) {
-  const separatori = /\s+(?:al cliente|del cliente|dal cliente|a|ad|al|di|da|per)\s+/gi;
+  const separatori =
+    /\s+(?:al cliente|del cliente|dal cliente|a|ad|al|di|da|per)\s+/gi;
   let match;
   let primo = null;
   while ((match = separatori.exec(text))) {

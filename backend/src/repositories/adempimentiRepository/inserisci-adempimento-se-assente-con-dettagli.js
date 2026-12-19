@@ -93,4 +93,7 @@ function generaAdempimentoPerTutti(id_adp, anno) {
   return { inseriti, mantenuti };
 }
 
-module.exports = { inserisciAdempimentoSeAssenteConDettagli, generaAdempimentoPerTutti };
+module.exports = {
+  inserisciAdempimentoSeAssenteConDettagli,
+  generaAdempimentoPerTutti,
+};

@@ -12,7 +12,10 @@
 const fs = require("fs");
 const path = require("path");
 
-const JSON_PATH = path.join(__dirname, "../../../frontend/json/tipologie-data.json");
+const JSON_PATH = path.join(
+  __dirname,
+  "../../../frontend/json/tipologie-data.json",
+);
 
 let cache = null;
 
@@ -76,7 +79,11 @@ function periodicitaAmmesse(p) {
 }
 
 function descrizionePerCliente(tipNome, p, periodicita, contabilita) {
-  const per = { mensile: "Mensile", trimestrale: "Trimestrale", annuale: "Annuale" }[periodicita];
+  const per = {
+    mensile: "Mensile",
+    trimestrale: "Trimestrale",
+    annuale: "Annuale",
+  }[periodicita];
   return [
     `${p.tip} · ${tipNome}`,
     etichettaPercorso(p),
@@ -96,12 +103,17 @@ function descrizionePerCliente(tipNome, p, periodicita, contabilita) {
  */
 function risolviClassificazione({ tip, codice, periodicita }) {
   const lista = percorsiDi(tip);
-  if (!lista.length) return { errore: `La tipologia “${tip}” non ha percorsi configurati.` };
+  if (!lista.length)
+    return { errore: `La tipologia “${tip}” non ha percorsi configurati.` };
 
   let percorso = null;
   if (codice) {
     percorso = lista.find((p) => p.codice === codice) || null;
-    if (!percorso) return { errore: `La sottocategoria “${codice}” non esiste per la tipologia ${tip}.`, scelte: lista };
+    if (!percorso)
+      return {
+        errore: `La sottocategoria “${codice}” non esiste per la tipologia ${tip}.`,
+        scelte: lista,
+      };
   } else if (lista.length === 1) {
     percorso = lista[0];
   } else {
@@ -115,9 +127,15 @@ function risolviClassificazione({ tip, codice, periodicita }) {
   } else if (percorso.isForfettario) {
     per = "annuale"; // il regime forfettario è sempre annuale (come nel form)
   } else if (!per) {
-    return { errore: `Per ${etichettaPercorso(percorso)} serve la periodicità (${ammesse.join(" o ")}).`, percorso };
+    return {
+      errore: `Per ${etichettaPercorso(percorso)} serve la periodicità (${ammesse.join(" o ")}).`,
+      percorso,
+    };
   } else if (!ammesse.includes(per)) {
-    return { errore: `Per ${etichettaPercorso(percorso)} la periodicità può essere solo ${ammesse.join(" o ")}, non “${per}”.`, percorso };
+    return {
+      errore: `Per ${etichettaPercorso(percorso)} la periodicità può essere solo ${ammesse.join(" o ")}, non “${per}”.`,
+      percorso,
+    };
   }
   return { percorso, periodicita: per };
 }

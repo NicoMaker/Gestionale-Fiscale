@@ -1,7 +1,11 @@
 const path = require("path");
 const D = require("../demo-data"); // ← tutti i dati inventati stanno qui
 
-const DB_PATH = path.join(require("path").dirname(__dirname), "../../db", "gestionale.db");
+const DB_PATH = path.join(
+  require("path").dirname(__dirname),
+  "../../db",
+  "gestionale.db",
+);
 
 const ANNO = D.ANNO;
 
@@ -69,4 +73,12 @@ const CF_PARI = {
   Z: 25,
 };
 
-module.exports = { DB_PATH, ANNO, ANNO_PREC, OGGI, calcolaPartitaIva, CF_MESI, CF_PARI };
+module.exports = {
+  DB_PATH,
+  ANNO,
+  ANNO_PREC,
+  OGGI,
+  calcolaPartitaIva,
+  CF_MESI,
+  CF_PARI,
+};

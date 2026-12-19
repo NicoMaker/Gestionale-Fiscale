@@ -1,6 +1,9 @@
 const { queryAll, queryOne } = require("../../config/database");
 const { cleanInput } = require("./search-data-parte3");
-const { findExactActiveClient, findExactAdempimento } = require("./find-exact-active-client");
+const {
+  findExactActiveClient,
+  findExactAdempimento,
+} = require("./find-exact-active-client");
 
 function prepareActionAssignAdempimento2(ctx31) {
   if (ctx31.ctx24.operation === "assign_adempimento") {

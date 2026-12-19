@@ -15,7 +15,11 @@ module.exports = function registerClientiLettura(socket) {
     try {
       const selectedYear = anno || new Date().getFullYear();
       const cliente = clientiRepository.getClienteConDettagli(id, selectedYear);
-      socket.emit("res:cliente", { success: true, data: cliente, anno: selectedYear });
+      socket.emit("res:cliente", {
+        success: true,
+        data: cliente,
+        anno: selectedYear,
+      });
     } catch (e) {
       socket.emit("res:cliente", { success: false, error: e.message });
     }
@@ -35,7 +39,10 @@ module.exports = function registerClientiLettura(socket) {
       const data = clientiRepository.getClientiSenzaAdempimenti(anno);
       socket.emit("res:clienti_senza_adempimenti", { success: true, data });
     } catch (e) {
-      socket.emit("res:clienti_senza_adempimenti", { success: false, error: e.message });
+      socket.emit("res:clienti_senza_adempimenti", {
+        success: false,
+        error: e.message,
+      });
     }
   });
 };

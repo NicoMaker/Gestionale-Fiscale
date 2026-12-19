@@ -63,4 +63,8 @@ function addAdempimentoCliente(data) {
   return inserisciAdempimentoSeAssente(data.id_cliente, adp, data.anno);
 }
 
-module.exports = { updateAdempimentoStato, deleteAdempimentoCliente, addAdempimentoCliente };
+module.exports = {
+  updateAdempimentoStato,
+  deleteAdempimentoCliente,
+  addAdempimentoCliente,
+};

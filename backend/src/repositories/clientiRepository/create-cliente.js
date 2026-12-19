@@ -4,7 +4,12 @@ const {
   queryAll,
   queryOne,
 } = require("../../config/database");
-const { checkNomeExists, getClienteInattivoByNome, saveConfigCliente, getClienteAttivoByNome } = require("./save-config-cliente");
+const {
+  checkNomeExists,
+  getClienteInattivoByNome,
+  saveConfigCliente,
+  getClienteAttivoByNome,
+} = require("./save-config-cliente");
 
 function createCliente(data) {
   const anno = data.anno || new Date().getFullYear();

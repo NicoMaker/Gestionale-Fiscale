@@ -1,5 +1,7 @@
 const { runQuery, queryAll, queryOne } = require("../../config/database");
-const { inserisciAdempimentoSeAssente } = require("./inserisci-adempimento-se-assente");
+const {
+  inserisciAdempimentoSeAssente,
+} = require("./inserisci-adempimento-se-assente");
 
 function createAdempimentoPersonalizzato(data) {
   const baseCodice = data.nome

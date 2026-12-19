@@ -7,7 +7,9 @@ const MODEL = "anthropic/claude-sonnet-5.5";
 
 const SEARCH_PAGE_SIZE = 100;
 
-const searchMoreSchema = z.object({ offset: z.number().int().min(0).max(1000000) }).passthrough();
+const searchMoreSchema = z
+  .object({ offset: z.number().int().min(0).max(1000000) })
+  .passthrough();
 
 const pendingActions = new Map();
 
@@ -41,4 +43,16 @@ const pageOptions = [
   "scorciatoie",
 ];
 
-module.exports = { router, MODEL, SEARCH_PAGE_SIZE, searchMoreSchema, pendingActions, requestWindows, ACTION_TTL_MS, RATE_LIMIT, RATE_WINDOW_MS, RESTORABLE_TRASH_TABLES, pageOptions };
+module.exports = {
+  router,
+  MODEL,
+  SEARCH_PAGE_SIZE,
+  searchMoreSchema,
+  pendingActions,
+  requestWindows,
+  ACTION_TTL_MS,
+  RATE_LIMIT,
+  RATE_WINDOW_MS,
+  RESTORABLE_TRASH_TABLES,
+  pageOptions,
+};

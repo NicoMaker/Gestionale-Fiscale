@@ -49,4 +49,10 @@ function searchDataParte1(ctx28) {
   ctx28.label = "";
 }
 
-module.exports = { findExactActiveClient, findExactCategory, findExactAdempimento, safeSearchPattern, searchDataParte1 };
+module.exports = {
+  findExactActiveClient,
+  findExactCategory,
+  findExactAdempimento,
+  safeSearchPattern,
+  searchDataParte1,
+};

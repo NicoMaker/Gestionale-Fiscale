@@ -4,13 +4,18 @@ module.exports = function registerModifiche(io, socket) {
   socket.on("create:adempimento", (data) => {
     try {
       const id = repository.createAdempimento(data);
-      const anno = data.anno_validita ? parseInt(data.anno_validita) : new Date().getFullYear();
+      const anno = data.anno_validita
+        ? parseInt(data.anno_validita)
+        : new Date().getFullYear();
       const generati = repository.generaAdempimentoPerTutti(id, anno);
       io.emit("broadcast:adempimenti_updated");
       io.emit("broadcast:scadenzario_updated", { anno });
       socket.emit("res:create:adempimento", { success: true, id, generati });
     } catch (e) {
-      socket.emit("res:create:adempimento", { success: false, error: e.message });
+      socket.emit("res:create:adempimento", {
+        success: false,
+        error: e.message,
+      });
     }
   });
 
@@ -20,7 +25,10 @@ module.exports = function registerModifiche(io, socket) {
       io.emit("broadcast:adempimenti_updated");
       socket.emit("res:update:adempimento", { success: true });
     } catch (e) {
-      socket.emit("res:update:adempimento", { success: false, error: e.message });
+      socket.emit("res:update:adempimento", {
+        success: false,
+        error: e.message,
+      });
     }
   });
 
@@ -29,9 +37,15 @@ module.exports = function registerModifiche(io, socket) {
       repository.deleteAdempimento(id);
       io.emit("broadcast:adempimenti_updated");
       socket.emit("res:delete:adempimento", { success: true });
-      socket.emit("notify", { type: "success", msg: "Adempimento eliminato con successo" });
+      socket.emit("notify", {
+        type: "success",
+        msg: "Adempimento eliminato con successo",
+      });
     } catch (e) {
-      socket.emit("res:delete:adempimento", { success: false, error: e.message });
+      socket.emit("res:delete:adempimento", {
+        success: false,
+        error: e.message,
+      });
       socket.emit("notify", { type: "error", msg: e.message });
     }
   });
@@ -46,9 +60,15 @@ module.exports = function registerModifiche(io, socket) {
         io.emit("broadcast:globale_updated", { anno });
         io.emit("broadcast:stats_updated", { anno });
       }
-      socket.emit("res:create:adempimento_personalizzato", { success: true, ...risultato });
+      socket.emit("res:create:adempimento_personalizzato", {
+        success: true,
+        ...risultato,
+      });
     } catch (e) {
-      socket.emit("res:create:adempimento_personalizzato", { success: false, error: e.message });
+      socket.emit("res:create:adempimento_personalizzato", {
+        success: false,
+        error: e.message,
+      });
     }
   });
 };

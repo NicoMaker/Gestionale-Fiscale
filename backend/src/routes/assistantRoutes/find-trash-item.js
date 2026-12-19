@@ -5,7 +5,12 @@ const { normalize } = require("./intent-schema");
 const { cleanInput, getTrashItemLabel } = require("./search-data-parte3");
 const { pendingActions } = require("./router");
 const { findExactCategory } = require("./find-exact-active-client");
-const { risolviClassificazione, elencoScelte, etichettaPercorso, descrizionePerCliente } = require("../../config/percorsi");
+const {
+  risolviClassificazione,
+  elencoScelte,
+  etichettaPercorso,
+  descrizionePerCliente,
+} = require("../../config/percorsi");
 
 function findTrashItem(intent) {
   const items = cestinoRepository.getCestino();
@@ -92,20 +97,31 @@ function prepareActionCreateClient2(ctx30) {
       periodicita: intent.clientPeriodicity || null,
     });
     if (esito.errore) {
-      const scelte = esito.scelte ? ` Possibili: ${elencoScelte(esito.scelte)}.` : "";
+      const scelte = esito.scelte
+        ? ` Possibili: ${elencoScelte(esito.scelte)}.`
+        : "";
       return { v: { v: { error: `${esito.errore}${scelte}` } } };
     }
-    const sotto = queryOne("SELECT id FROM sottotipologie WHERE codice = ? AND id_tipologia = ?", [
-      esito.percorso.codice,
-      category.id,
-    ]);
+    const sotto = queryOne(
+      "SELECT id FROM sottotipologie WHERE codice = ? AND id_tipologia = ?",
+      [esito.percorso.codice, category.id],
+    );
     if (!sotto) {
       return {
-        v: { v: { error: `La sottocategoria “${etichettaPercorso(esito.percorso)}” non è presente nel gestionale. Controlla la pagina Tipologie.` } },
+        v: {
+          v: {
+            error: `La sottocategoria “${etichettaPercorso(esito.percorso)}” non è presente nel gestionale. Controlla la pagina Tipologie.`,
+          },
+        },
       };
     }
     const contabilita = intent.hasAccounting ? 1 : 0;
-    const anno = Number.isInteger(intent.year) && intent.year >= 2000 && intent.year <= 2100 ? intent.year : new Date().getFullYear();
+    const anno =
+      Number.isInteger(intent.year) &&
+      intent.year >= 2000 &&
+      intent.year <= 2100
+        ? intent.year
+        : new Date().getFullYear();
     return {
       v: {
         v: {

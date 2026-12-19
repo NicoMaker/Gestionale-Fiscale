@@ -104,4 +104,11 @@ function canDeleteAdempimento(id) {
   return { canDelete: count.cnt === 0, clientiCount: count.cnt };
 }
 
-module.exports = { getAdempimenti, getAdempimentiCliente, createAdempimento, updateAdempimento, deleteAdempimento, canDeleteAdempimento };
+module.exports = {
+  getAdempimenti,
+  getAdempimentiCliente,
+  createAdempimento,
+  updateAdempimento,
+  deleteAdempimento,
+  canDeleteAdempimento,
+};

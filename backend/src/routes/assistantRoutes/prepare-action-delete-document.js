@@ -1,7 +1,9 @@
 const { queryAll, queryOne } = require("../../config/database");
 const { cleanInput } = require("./search-data-parte3");
 const { findExactActiveClient } = require("./find-exact-active-client");
-const { prepareActionAssignAdempimento2 } = require("./prepare-action-assign-adempimento2");
+const {
+  prepareActionAssignAdempimento2,
+} = require("./prepare-action-assign-adempimento2");
 const { prepareActionDeleteClient } = require("./prepare-action-delete-client");
 
 function prepareActionDeleteDocument(ctx31) {
@@ -72,4 +74,7 @@ function prepareActionAssignAdempimento(ctx24) {
   if (esito27 && "v" in esito27) return esito27.v;
 }
 
-module.exports = { prepareActionDeleteDocument, prepareActionAssignAdempimento };
+module.exports = {
+  prepareActionDeleteDocument,
+  prepareActionAssignAdempimento,
+};

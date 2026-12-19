@@ -86,4 +86,8 @@ function getClientiConDettagliParte1(ctx22) {
   ctx22.ft = ctx22.filtri.filtri_tipologie;
 }
 
-module.exports = { getConfigClientePerAnno, getConfigCorrente, getClientiConDettagliParte1 };
+module.exports = {
+  getConfigClientePerAnno,
+  getConfigCorrente,
+  getClientiConDettagliParte1,
+};

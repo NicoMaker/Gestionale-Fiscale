@@ -1,5 +1,3 @@
-
-
 function createSchemaParte1(ctx19) {
   // ── CLIENTI ──
   ctx19.db.run(`CREATE TABLE IF NOT EXISTS clienti (

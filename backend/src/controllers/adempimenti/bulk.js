@@ -6,7 +6,9 @@ module.exports = function registerBulk(io, socket) {
     try {
       const results = ids.map((id) => {
         const check = repository.canDeleteAdempimento(id);
-        const item = queryOne("SELECT nome FROM adempimenti WHERE id = ?", [id]);
+        const item = queryOne("SELECT nome FROM adempimenti WHERE id = ?", [
+          id,
+        ]);
         return {
           id,
           nome: item ? item.nome : "#" + id,
@@ -16,7 +18,10 @@ module.exports = function registerBulk(io, socket) {
       });
       socket.emit("res:check:adempimenti:bulk", { success: true, results });
     } catch (e) {
-      socket.emit("res:check:adempimenti:bulk", { success: false, error: e.message });
+      socket.emit("res:check:adempimenti:bulk", {
+        success: false,
+        error: e.message,
+      });
     }
   });
 
@@ -35,7 +40,11 @@ module.exports = function registerBulk(io, socket) {
     socket.emit("res:delete:adempimenti:bulk", { success: true, ok, failed });
     const msg = failed.length
       ? "Eliminati " + ok.length + ", falliti " + failed.length
-      : ok.length + (ok.length === 1 ? " adempimento eliminato" : " adempimenti eliminati") + " con successo";
+      : ok.length +
+        (ok.length === 1
+          ? " adempimento eliminato"
+          : " adempimenti eliminati") +
+        " con successo";
     socket.emit("notify", { type: failed.length ? "warning" : "success", msg });
   });
 };

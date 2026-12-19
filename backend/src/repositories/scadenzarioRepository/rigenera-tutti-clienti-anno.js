@@ -94,4 +94,8 @@ function copiaTuttiClienti(anno_da, anno_a) {
   return tot;
 }
 
-module.exports = { rigeneraTuttiClientiAnno, copiaScadenzarioCliente, copiaTuttiClienti };
+module.exports = {
+  rigeneraTuttiClientiAnno,
+  copiaScadenzarioCliente,
+  copiaTuttiClienti,
+};

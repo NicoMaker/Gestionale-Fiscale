@@ -1,7 +1,9 @@
 const cestinoRepository = require("../../repositories/cestinoRepository");
 const cestinoRestoreService = require("../../services/cestinoRestoreService");
 const { fingerprintTrashItem } = require("./search-data-parte3");
-const { gestorePostCreateClient2DeleteNoteRestoreTrash } = require("./gestore-post-create-client2-delete-note-restore-trash");
+const {
+  gestorePostCreateClient2DeleteNoteRestoreTrash,
+} = require("./gestore-post-create-client2-delete-note-restore-trash");
 
 function gestorePostCreateClient2DeleteNoteRestoreAllTrash(ctx25, ctx26) {
   if (ctx25.action.operation === "restore_all_trash") {

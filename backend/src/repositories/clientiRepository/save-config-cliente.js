@@ -103,4 +103,9 @@ function getClienteAttivoByNome(nome) {
   );
 }
 
-module.exports = { saveConfigCliente, checkNomeExists, getClienteInattivoByNome, getClienteAttivoByNome };
+module.exports = {
+  saveConfigCliente,
+  checkNomeExists,
+  getClienteInattivoByNome,
+  getClienteAttivoByNome,
+};

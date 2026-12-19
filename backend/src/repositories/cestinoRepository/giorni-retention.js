@@ -96,4 +96,15 @@ function ripristinaItemParte1(ctx20) {
   ctx20.dati = ctx20.item.dati || {};
 }
 
-module.exports = { GIORNI_RETENTION, getSoglia, spostaInCestino, eliminaScadutiCestino, safeParseJson, getCestino, getCestinoItem, eliminaDalCestino, svuotaCestino, ripristinaItemParte1 };
+module.exports = {
+  GIORNI_RETENTION,
+  getSoglia,
+  spostaInCestino,
+  eliminaScadutiCestino,
+  safeParseJson,
+  getCestino,
+  getCestinoItem,
+  eliminaDalCestino,
+  svuotaCestino,
+  ripristinaItemParte1,
+};

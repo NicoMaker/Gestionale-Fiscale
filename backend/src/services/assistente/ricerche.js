@@ -24,21 +24,37 @@ const ENTITA = [
   ["tipologie", /\btipologi[ae]\b|\bregimi\b/],
   ["appunti", /\bappunt[oi]\b|\bpromemoria\b|scadenz[ae] (dello |di )?studio/],
   ["note", /\bnot[ae]\b|\bdocument[oi]\b/],
-  ["adempimenti", /(catalogo|elenco|tipi di) adempiment|adempimenti disponibili/],
-  ["scadenze", /\bscadenz[ae]\b|\badempiment[oi]\b|\bda fare\b|\bapert[ie]\b|\bin corso\b|\bcompletat[ie]\b/],
-  ["clienti", /\bclient[ei]\b|partita iva|codice fiscale|\bemail\b|\btelefono\b|\biban\b|\bpec\b/],
+  [
+    "adempimenti",
+    /(catalogo|elenco|tipi di) adempiment|adempimenti disponibili/,
+  ],
+  [
+    "scadenze",
+    /\bscadenz[ae]\b|\badempiment[oi]\b|\bda fare\b|\bapert[ie]\b|\bin corso\b|\bcompletat[ie]\b/,
+  ],
+  [
+    "clienti",
+    /\bclient[ei]\b|partita iva|codice fiscale|\bemail\b|\btelefono\b|\biban\b|\bpec\b/,
+  ],
 ];
 
 const VUOTE = new Set(
-  ("mostra mostrami mostrare cerca cercami cercare trova trovami trovare elenca elenco lista vedi vedere fammi dammi voglio vorrei puoi quali quale sono che ci c e il lo la le gli i l un uno una di del dello della dei degli delle d da dal a al allo alla ai in nel nella con per su sul sulla tra fra mi me ancora tutti tutte tutto ogni chiamato chiamata nome " +
+  (
+    "mostra mostrami mostrare cerca cercami cercare trova trovami trovare elenca elenco lista vedi vedere fammi dammi voglio vorrei puoi quali quale sono che ci c e il lo la le gli i l un uno una di del dello della dei degli delle d da dal a al allo alla ai in nel nella con per su sul sulla tra fra mi me ancora tutti tutte tutto ogni chiamato chiamata nome " +
     "cliente clienti scadenza scadenze scadenzario adempimento adempimenti appunto appunti promemoria nota note documento documenti tipologia tipologie sottotipologia sottotipologie configurazione configurazioni regime regimi cestino eliminati elemento elementi studio catalogo disponibili assegnati tipi " +
-    "fare aperto aperti aperte corso completato completati completata completate solo testo attivi attivo inattivi archiviati anno quest questo corrente scorso prossimo riepilogo riepiloga scheda dati informazioni partita iva codice fiscale email telefono iban pec apri").split(" "),
+    "fare aperto aperti aperte corso completato completati completata completate solo testo attivi attivo inattivi archiviati anno quest questo corrente scorso prossimo riepilogo riepiloga scheda dati informazioni partita iva codice fiscale email telefono iban pec apri"
+  ).split(" "),
 );
 
 function navigazione(t) {
-  const verbo = /^(?:apri|aprimi|vai|portami|torna)(?: (?:a|al|alla|alle|allo|in|nel|nella|su|sulla))?(?: (?:la|il|le|lo|i))?(?: (?:pagina|sezione))?(?: (?:di|del|delle|dei))? /;
-  const soggetto = t.replace(verbo, "").replace(/^(?:la )?(?:pagina|sezione) /, "");
-  const pagina = PAGINE.find(([, parole]) => new RegExp(`^(?:${parole})$`).test(soggetto));
+  const verbo =
+    /^(?:apri|aprimi|vai|portami|torna)(?: (?:a|al|alla|alle|allo|in|nel|nella|su|sulla))?(?: (?:la|il|le|lo|i))?(?: (?:pagina|sezione))?(?: (?:di|del|delle|dei))? /;
+  const soggetto = t
+    .replace(verbo, "")
+    .replace(/^(?:la )?(?:pagina|sezione) /, "");
+  const pagina = PAGINE.find(([, parole]) =>
+    new RegExp(`^(?:${parole})$`).test(soggetto),
+  );
   return pagina ? pagina[0] : null;
 }
 

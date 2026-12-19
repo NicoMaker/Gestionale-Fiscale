@@ -1,5 +1,3 @@
-
-
 function getClientiConDettagliRamoCorpo(ctx22) {
   if (!ctx22.ft) {
     // Fallback legacy: usa i singoli valori stringa (compatibilità vecchio formato)

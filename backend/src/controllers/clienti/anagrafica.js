@@ -7,7 +7,10 @@ module.exports = function registerClientiAnagrafica(io, socket) {
       const id = clientiRepository.createCliente(data);
       io.emit("broadcast:clienti_updated");
       socket.emit("res:create:cliente", { success: true, id });
-      socket.emit("notify", { type: "success", msg: "Cliente creato con successo" });
+      socket.emit("notify", {
+        type: "success",
+        msg: "Cliente creato con successo",
+      });
     } catch (e) {
       socket.emit("res:create:cliente", { success: false, error: e.message });
     }
@@ -30,7 +33,10 @@ module.exports = function registerClientiAnagrafica(io, socket) {
       clientiRepository.deleteCliente(id);
       io.emit("broadcast:clienti_updated");
       socket.emit("res:delete:cliente", { success: true });
-      socket.emit("notify", { type: "success", msg: "Cliente eliminato con successo" });
+      socket.emit("notify", {
+        type: "success",
+        msg: "Cliente eliminato con successo",
+      });
     } catch (e) {
       socket.emit("res:delete:cliente", { success: false, error: e.message });
       socket.emit("notify", { type: "error", msg: e.message });
@@ -51,7 +57,10 @@ module.exports = function registerClientiAnagrafica(io, socket) {
       });
       socket.emit("res:check:clienti:bulk", { success: true, results });
     } catch (e) {
-      socket.emit("res:check:clienti:bulk", { success: false, error: e.message });
+      socket.emit("res:check:clienti:bulk", {
+        success: false,
+        error: e.message,
+      });
     }
   });
 
@@ -70,7 +79,9 @@ module.exports = function registerClientiAnagrafica(io, socket) {
     socket.emit("res:delete:clienti:bulk", { success: true, ok, failed });
     const msg = failed.length
       ? "Eliminati " + ok.length + ", falliti " + failed.length
-      : ok.length + (ok.length === 1 ? " cliente eliminato" : " clienti eliminati") + " con successo";
+      : ok.length +
+        (ok.length === 1 ? " cliente eliminato" : " clienti eliminati") +
+        " con successo";
     socket.emit("notify", { type: failed.length ? "warning" : "success", msg });
   });
 };

@@ -94,4 +94,9 @@ function canDeleteCliente(id) {
   return { canDelete: count.cnt === 0, adempimentiCount: count.cnt };
 }
 
-module.exports = { updateClienteConfig, updateClienteAnagrafica, deleteCliente, canDeleteCliente };
+module.exports = {
+  updateClienteConfig,
+  updateClienteAnagrafica,
+  deleteCliente,
+  canDeleteCliente,
+};

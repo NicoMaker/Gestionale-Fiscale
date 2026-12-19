@@ -1,5 +1,3 @@
-
-
 function seedData(db) {
   // ── TIPOLOGIE ──
   const tipologie = [
