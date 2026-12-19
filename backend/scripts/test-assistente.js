@@ -35,6 +35,18 @@ const CASI = [
   ["Crea cliente Mario Bianchi professionista forfettario", (o) => o.intent?.subcategoryCode === "PF_PROF_FOR" && o.intent.clientPeriodicity === "annuale"],
   ["Crea cliente Alfa Costruzioni Srl", (o) => !o.intent && /periodicit/i.test(o.reply)],
   ["Crea cliente Alfa Costruzioni Srl trimestrale", (o) => o.intent?.categoryName === "Società di Capitali" && o.intent.subcategoryCode === "SC_ORD" && o.intent.clientPeriodicity === "trimestrale"],
+  // «cosa manca»: pulsanti di scelta + apertura Vista globale/Sintesi preimpostate
+  ["Crea cliente Mario Bianchi PF", (o) => o.suggerimenti?.length === 8 && o.apri?.tipi?.[0] === "PF" && Array.isArray(o.apri.clienteIds)],
+  ["Crea cliente Mario Bianchi PF ditta ordinario", (o) => !o.intent && o.suggerimenti?.map((x) => x[0]).join() === "Mensile,Trimestrale" && /periodicit/i.test(o.reply)],
+  // ogni pulsante proposto deve portare a una proposta valida (sottocategorie senza periodicità, poi periodicità)
+  ["Crea cliente «Mario Bianchi» PF ditta ordinario trimestrale", (o) => o.intent?.subcategoryCode === "PF_DITTA_ORD" && o.intent.clientPeriodicity === "trimestrale"],
+  ["Crea cliente «Mario Bianchi» PF socio", (o) => o.intent?.subcategoryCode === "PF_SOCIO"],
+  ["Crea cliente «Mario Bianchi» PF ditta forfettario", (o) => o.intent?.subcategoryCode === "PF_DITTA_FOR" && o.intent.clientPeriodicity === "annuale"],
+  ["Crea adempimento «Tenuta libri» mensile contabilità", (o) => o.intent?.adempimentoKind === "contabilita" && o.intent.adempimentoType === "mensile"],
+  ["Crea adempimento «Spunta firma» annuale checkbox", (o) => o.intent?.adempimentoKind === "checkbox"],
+  ["Crea adempimento «Note interne» annuale solo testo", (o) => o.intent?.adempimentoKind === "testo"],
+  ["Crea adempimento «Rottamazione» annuale a rate", (o) => o.intent?.adempimentoKind === "rate"],
+  ["Crea adempimento «Visure»", (o) => !o.intent && o.suggerimenti?.length === 4],
   // scheda per persona: classificazione, contabilità e dettaglio periodo per periodo
   ["Cosa ha fatto Falegnameria Verdi nel 2026?", (o) => {
     const v = (voce) => o.result?.rows.find((r) => r.voce === voce)?.valore;

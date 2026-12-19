@@ -272,7 +272,7 @@ function analizza(text, ctx = {}) {
     esito = ex.clienteIds.length && ex.adempimentoIds.length ? A.cambiaStato(text, ex, cat) : completa ? A.eliminaOCompleta("completa", text, ex, cat) : A.cambiaStato(text, ex, cat);
   }
   if (esito) {
-    if (esito.errore) return { reply: esito.errore };
+    if (esito.errore) return { reply: esito.errore, suggerimenti: esito.suggerimenti, apri: esito.apri };
     return esito;
   }
 

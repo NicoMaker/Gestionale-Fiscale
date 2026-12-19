@@ -10,6 +10,8 @@ function prepareActionCreateAdempimento(ctx30) {
       140,
     );
     const type = ctx30.ctx24.intent.adempimentoType;
+    const kind = ctx30.ctx24.intent.adempimentoKind || "standard";
+    const kindLabel = { standard: "", contabilita: " di tipo contabilità", checkbox: " di tipo checkbox (fatto / non fatto)", testo: " di solo testo", rate: " con rate" }[kind] || "";
     if (name.length < 2 || !/[a-z0-9]/i.test(name) || !type)
       return {
         v: {
@@ -34,11 +36,12 @@ function prepareActionCreateAdempimento(ctx30) {
     return {
       v: {
         v: {
-          description: `Creare l’adempimento “${name}” con periodicità ${type}. Non verrà assegnato automaticamente ai clienti.`,
+          description: `Creare l’adempimento “${name}” con periodicità ${type}${kindLabel}. Non verrà assegnato automaticamente ai clienti.`,
           action: {
             operation: ctx30.ctx24.operation,
             name,
             type,
+            kind,
             description: cleanInput(ctx30.ctx24.intent.content, 4000),
           },
         },

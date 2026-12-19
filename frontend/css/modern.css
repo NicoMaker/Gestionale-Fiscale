@@ -29,8 +29,8 @@
 
 /* ─── SELECTION ──────────────────────────────────────────────── */
 ::selection {
-  background: var(--accent-d);
-  color: var(--accent);
+  background: var(--accent-b);
+  color: var(--t0, inherit);
 }
 
 /* ─── BADGE MODERNIZATION ────────────────────────────────────── */

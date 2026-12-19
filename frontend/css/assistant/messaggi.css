@@ -43,3 +43,12 @@
 .assistant-confirm-button:disabled { opacity: 0.6; cursor: wait; }
 /* il campo resta senza bordo proprio anche nel tema scuro */
 #assistant-mount .assistant-composer textarea#assistant-input { border: 0 !important; background: transparent !important; box-shadow: none !important; outline: 0 !important; }
+
+/* Selezione del testo per copiare: sempre leggibile, anche sulle bolle colorate dell'utente */
+.assistant-message ::selection,
+.assistant-message::selection,
+.assistant-result ::selection,
+.assistant-guide ::selection { background: Highlight; color: HighlightText; }
+.assistant-message-user ::selection,
+.assistant-message-user::selection { background: rgba(255, 255, 255, 0.92); color: #111827; }
+.assistant-message-text, .assistant-result, .assistant-table td, .assistant-table th { -webkit-user-select: text; user-select: text; }

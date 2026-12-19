@@ -138,8 +138,33 @@
     const navItem = document.querySelector(`.nav-item[data-page="${page}"]`);
     if (navItem) navItem.click();
   }
+  // Preimpostazione filtri delle pagine "ampie": Vista globale e Sintesi adempimenti
+  // dest.preset = { clienteIds: [], adempimentoIds: [], adempimentoNomi: [], tipi: ["PF"], mancanti: true }
+  function applicaPreset(dest) {
+    const pr = dest.preset;
+    if (!pr) return;
+    try {
+      const ids = (pr.clienteIds || []).map(Number).filter(Boolean);
+      if (dest.page === "sintesi") {
+        if (typeof _sintesiClienteFiltro !== "undefined") _sintesiClienteFiltro = ids.slice();
+        if (typeof _sintesiTipiUtenteFiltro !== "undefined") _sintesiTipiUtenteFiltro = (pr.tipi || []).slice();
+        window._sintesiAdpPreset = (pr.adempimentoIds || []).slice();
+        // «cosa manca» = celle da fare o parziali
+        if (typeof _sintesiStatoFiltri !== "undefined") {
+          _sintesiStatoFiltri = { done: false, partial: Boolean(pr.mancanti), todo: Boolean(pr.mancanti), na: false };
+        }
+      } else if (dest.page === "scadenzario_globale") {
+        state.globaleSelectedClienti = ids.slice();
+        state.globalePreFiltroAdpMulti = (pr.adempimentoNomi || []).length ? pr.adempimentoNomi.slice() : null;
+        state.scadGlobale = null; // forza il ricaricamento con i filtri
+      }
+    } catch (e) {
+      console.warn("[assistente] preimpostazione filtri:", e);
+    }
+  }
   function apriDestinazione(dest) {
     if (!dest || !dest.page) return;
+    applicaPreset(dest);
     const vai = () => {
       cliccaNav(dest.page);
       if (dest.page === "clienti" && dest.search) {
@@ -185,6 +210,14 @@
       console.warn("[assistente] apertura scheda:", e);
     }
     vai();
+  }
+  // Due pulsanti: aprono Vista globale e Sintesi adempimenti con i filtri già impostati
+  function bottoniVista(parent, preset, anno) {
+    const dati = [
+      ["scadenzario_globale", "Apri in Vista globale"],
+      ["sintesi", "Apri in Sintesi adempimenti"],
+    ];
+    dati.forEach(([page, testo]) => bottoneApri(parent, { page, anno, preset }, testo));
   }
   function bottoneApri(parent, dest, testo) {
     const b = el("button", "assistant-quiet-button", testo || `Apri ${pageLabels[dest.page] || ""}`);
@@ -292,6 +325,9 @@
       const dest = { page: result.clienteId && result.entity === "scadenze" ? "scadenzario" : result.page, clienteId: result.clienteId, anno: result.continuation?.year };
       bottoneApri(azioni, dest, `Apri ${pageLabels[dest.page] || ""}`);
     }
+    const idClienti = [...new Set(result.rows.map((r) => r._clienteId).filter(Boolean))];
+    if (result.clienteId && !idClienti.includes(result.clienteId)) idClienti.push(result.clienteId);
+    if (idClienti.length) bottoniVista(azioni, { clienteIds: idClienti, mancanti: true }, result.anno || result.continuation?.year);
     if (result.truncated && body && result.continuation) {
       let nextOffset = result.nextOffset;
       const altri = el("button", "assistant-quiet-button", "Carica altri risultati");
@@ -441,6 +477,11 @@
       if (data.result) aggiungiRisultato(data.result);
       if (data.proposal) aggiungiProposta(data.proposal);
       if (data.suggerimenti) messages.appendChild(chipSuggerimenti(data.suggerimenti));
+      if (data.apri) {
+        const riga = el("div", "assistant-result-actions");
+        bottoniVista(riga, data.apri, data.apri.anno);
+        messages.appendChild(riga);
+      }
       if (data.apriManuale) apriManuale();
       if (data.navigate) {
         apriDestinazione(data.navigate);

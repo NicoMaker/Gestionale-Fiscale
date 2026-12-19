@@ -7,19 +7,41 @@
 const { queryAll, queryOne, runQuery } = require("../config/database");
 const { norm, estrai } = require("./catalogo");
 const { oggiISO, MESI, STATI, annoCorrente } = require("./ricerca");
-const { percorsiDi, risolviClassificazione, elencoScelte } = require("../config/percorsi");
+const { percorsiDi, risolviClassificazione, elencoScelte, periodicitaAmmesse, etichettaPercorso } = require("../config/percorsi");
 
 const CAMPI = [
   "kind", "reply", "page", "entity", "searchTerm", "year", "status", "activeOnly", "operation", "targetId", "targetName",
   "categoryName", "adempimentoName", "noteTitle", "content", "dueDate", "priority", "documentType", "adempimentoType",
   // classificazione completa del cliente (tipologia → sottocategoria → regime → periodicità → contabilità)
-  "subcategoryCode", "clientPeriodicity", "hasAccounting",
+  "subcategoryCode", "clientPeriodicity", "hasAccounting", "adempimentoKind",
 ];
 function intent(operation, campi) {
   const o = Object.fromEntries(CAMPI.map((c) => [c, null]));
   return { ...o, kind: "prepare_action", operation, ...campi };
 }
-const errore = (messaggio) => ({ errore: messaggio });
+const errore = (messaggio, extra) => ({ errore: messaggio, ...(extra || {}) });
+
+/** Frase completa per ogni percorso del JSON: il tocco su un pulsante la invia all'assistente. */
+function fraseCreaCliente(nome, tipCodice, p, periodicita) {
+  const parti = [`Crea cliente «${nome}»`, tipCodice, p.col2_value, p.col3_value, periodicita].filter(Boolean);
+  return parti.join(" ");
+}
+/** Pulsanti di scelta (sottocategorie o periodicità) + preimpostazione Vista globale/Sintesi sulla tipologia. */
+function aiutoCreazione(nome, tip, percorsi, periodicita) {
+  const suggerimenti = [];
+  for (const p of percorsi) {
+    const per = periodicitaAmmesse(p);
+    if (periodicita || !per.length || p.isForfettario) suggerimenti.push([etichettaPercorso(p), fraseCreaCliente(nome, tip.codice, p, periodicita || null)]);
+    else suggerimenti.push([etichettaPercorso(p), fraseCreaCliente(nome, tip.codice, p, null)]);
+  }
+  let clienteIds = [];
+  try {
+    clienteIds = queryAll(
+      `SELECT DISTINCT c.id FROM clienti c JOIN clienti_config_annuale cc ON cc.id_cliente = c.id
+       WHERE c.attivo = 1 AND cc.id_tipologia = ?`, [tip.id]).map((r) => r.id);
+  } catch (e) { /* solo di cortesia */ }
+  return { suggerimenti, apri: { tipi: [tip.codice], clienteIds, mancanti: true } };
+}
 
 function citato(orig) {
   const m = String(orig).match(/[“"«]([^”"»]{2,160})[”"»]/);
@@ -126,7 +148,7 @@ function creaCliente(orig, ex, cat) {
     if (tipDeduce.length === 1) tipId = tipDeduce[0];
   }
   const tip = cat.tipologie.find((t) => t.id === tipId);
-  if (!tip) return errore(`Che tipologia ha il cliente «${nome}»? Scegli tra: ${cat.tipologie.map((t) => `${t.codice} (${t.nome})`).join(", ")}.`);
+  if (!tip) return errore(`Che tipologia ha il cliente «${nome}»? Scegli tra: ${cat.tipologie.map((t) => `${t.codice} (${t.nome})`).join(", ")}.`, { suggerimenti: cat.tipologie.map((t) => [`${t.codice} · ${t.nome}`, `Crea cliente «${nomeProprio(nome)}» ${t.codice}`]) });
 
   // sottocategoria: tra i percorsi della tipologia secondo il JSON
   const percorsi = percorsiDi(tip.codice);
@@ -139,10 +161,16 @@ function creaCliente(orig, ex, cat) {
   }
   const esempio = `Esempio: «Crea cliente ${nomeProprio(nome)} ${tip.codice}${tip.codice === "PF" ? " ditta ordinario mensile" : " ordinaria mensile"}».`;
   if (candidati.length > 1)
-    return errore(`Che sottocategoria ha «${nomeProprio(nome)}» (${tip.codice})? Scegli tra: ${elencoScelte(candidati)}. ${esempio}`);
+    return errore(`Che sottocategoria ha «${nomeProprio(nome)}» (${tip.codice})? Scegli tra: ${elencoScelte(candidati)}. ${esempio}`, aiutoCreazione(nomeProprio(nome), tip, candidati, cl.periodicita || null));
 
   const esito = risolviClassificazione({ tip: tip.codice, codice: candidati[0].codice, periodicita: cl.periodicita || null });
-  if (esito.errore) return errore(`${esito.errore} ${esempio}`);
+  if (esito.errore) {
+    const serve = esito.percorso && periodicitaAmmesse(esito.percorso);
+    const extra = serve && serve.length && !cl.periodicita
+      ? { suggerimenti: serve.map((per) => [per.charAt(0).toUpperCase() + per.slice(1), fraseCreaCliente(nomeProprio(nome), tip.codice, esito.percorso, per)]), apri: aiutoCreazione(nomeProprio(nome), tip, [], null).apri }
+      : aiutoCreazione(nomeProprio(nome), tip, [], null);
+    return errore(`${esito.errore} ${esempio}`, extra);
+  }
 
   return {
     intent: intent("create_client", {
@@ -184,12 +212,22 @@ function creaNota(orig, cat) {
   };
 }
 
+const TIPI_ADEMPIMENTO = [
+  ["standard", "Standard"], ["contabilita", "Contabilità"], ["checkbox", "Checkbox (fatto / non fatto)"],
+  ["testo", "Solo testo"], ["rate", "A rate"],
+];
 function creaAdempimento(orig, ex, cat) {
-  const nome = citato(orig) || titoloNonCitato(orig, /\badempimento(?: personalizzato)?\s+(.+?)(?:\s+(?:annuale|mensile|trimestrale|semestrale)\b.*)?$/i);
+  const nome = citato(orig) || titoloNonCitato(orig, /\badempimento(?: personalizzato)?\s+(.+?)(?:\s+(?:annuale|mensile|trimestrale|semestrale|contabilit|checkbox|spunta|solo testo|a rate|con rate)\b.*)?$/i);
   const periodo = /\bmensile\b/i.test(orig) ? "mensile" : /\btrimestrale\b/i.test(orig) ? "trimestrale" : /\bsemestrale\b/i.test(orig) ? "semestrale" : /\bannuale\b/i.test(orig) ? "annuale" : null;
+  const resto = nome ? orig.replace(nome, " ") : orig;
+  const tipo = /contabilit[aà]/i.test(resto) ? "contabilita" : /\b(checkbox|spunta|check)\b/i.test(resto) ? "checkbox" : /\b(solo testo|testuale)\b/i.test(resto) ? "testo" : /\b(a rate|con rate|rateale|rate)\b/i.test(resto) ? "rate" : "standard";
   if (!nome) return errore("Come si chiama il nuovo adempimento? Esempio: «Crea adempimento Visure trimestrale».");
-  if (!periodo) return errore(`Che periodicità ha «${nome}»? Scegli tra annuale, semestrale, trimestrale o mensile.`);
-  return { intent: intent("create_adempimento", { adempimentoName: frase(nome), adempimentoType: periodo }) };
+  const base = `Crea adempimento «${frase(nome)}»`;
+  if (!periodo)
+    return errore(`Che periodicità ha «${nome}»? Scegli tra annuale, semestrale, trimestrale o mensile.`, {
+      suggerimenti: ["annuale", "semestrale", "trimestrale", "mensile"].map((p) => [p.charAt(0).toUpperCase() + p.slice(1), `${base} ${p}${tipo !== "standard" ? " " + { contabilita: "contabilità", checkbox: "checkbox", testo: "solo testo", rate: "a rate" }[tipo] : ""}`]),
+    });
+  return { intent: intent("create_adempimento", { adempimentoName: frase(nome), adempimentoType: periodo, adempimentoKind: tipo }) };
 }
 
 function assegna(orig, ex, cat) {

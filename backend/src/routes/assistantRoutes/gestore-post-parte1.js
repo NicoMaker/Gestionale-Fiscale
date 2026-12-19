@@ -20,6 +20,14 @@ router.post("/assistant/message", requireSameOrigin, limitRequests, (req, res) =
     if (out.guida) risposta.guida = out.guida;
     if (out.apriManuale) risposta.apriManuale = true;
     if (out.suggerimenti) risposta.suggerimenti = out.suggerimenti;
+    if (out.apri) {
+      const a = out.apri;
+      risposta.apri = {
+        tipi: Array.isArray(a.tipi) ? a.tipi.filter((x) => typeof x === "string").slice(0, 4) : [],
+        clienteIds: Array.isArray(a.clienteIds) ? a.clienteIds.map(Number).filter(Number.isInteger).slice(0, 500) : [],
+        mancanti: Boolean(a.mancanti),
+      };
+    }
     if (out.navigate && pageOptions.includes(out.navigate.page)) risposta.navigate = out.navigate;
 
     if (out.intent) {

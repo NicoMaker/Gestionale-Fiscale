@@ -59,6 +59,7 @@ const intentSchema = z
     subcategoryCode: z.string().max(40).nullable(),
     clientPeriodicity: z.enum(["mensile", "trimestrale", "annuale"]).nullable(),
     hasAccounting: z.boolean().nullable(),
+    adempimentoKind: z.enum(["standard", "contabilita", "checkbox", "testo", "rate"]).nullable(),
   })
   .strict();
 

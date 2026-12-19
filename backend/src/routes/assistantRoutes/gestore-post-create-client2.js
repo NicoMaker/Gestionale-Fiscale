@@ -113,6 +113,10 @@ function gestorePostCreateClient2(ctx26, ctx25) {
       nome: ctx25.action.name,
       descrizione: ctx25.action.description || undefined,
       scadenza_tipo: ctx25.action.type,
+      is_contabilita: ctx25.action.kind === "contabilita" ? 1 : 0,
+      is_checkbox: ctx25.action.kind === "checkbox" ? 1 : 0,
+      is_text_only: ctx25.action.kind === "testo" ? 1 : 0,
+      has_rate: ctx25.action.kind === "rate" ? 1 : 0,
       genera_immediatamente: false,
     });
     ctx26.message = `Adempimento “${ctx25.action.name}” creato (${ctx25.action.type}, codice ${created.codice}). Non è stato assegnato ai clienti.`;

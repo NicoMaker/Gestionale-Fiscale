@@ -45,6 +45,15 @@ function _popolaSintesiAdpSelect() {
   Array.from(sel.selectedOptions || []).forEach(function (o) {
     currentValues[o.value] = true;
   });
+  // preimpostazione arrivata dall'assistente (ID adempimenti da selezionare una sola volta)
+  let _haPreset = false;
+  if (window._sintesiAdpPreset && window._sintesiAdpPreset.length) {
+    _haPreset = true;
+    window._sintesiAdpPreset.forEach(function (id) {
+      currentValues[String(id)] = true;
+    });
+    window._sintesiAdpPreset = null;
+  }
   let list = (state.adempimenti || []).filter(function (a) {
     return (
       !a.anno_validita || parseInt(a.anno_validita) === parseInt(state.anno)
@@ -73,6 +82,7 @@ function _popolaSintesiAdpSelect() {
   sel.innerHTML = options;
   if (!sel.dataset.ssinit) initSearchableMultiSelect("sint-filtro-adp");
   else if (sel._ssRefresh) sel._ssRefresh();
+  if (_haPreset && state.page === "sintesi" && typeof renderSintesiTabella === "function") renderSintesiTabella();
 }
 
 // ═══════════════════════════════════════════════════════════════
