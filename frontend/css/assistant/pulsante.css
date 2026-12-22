@@ -9,7 +9,9 @@
   z-index: 1200;
   font-family: var(--sans);
 }
-[data-theme="dark"] #assistant-mount { --as-on: #0b0d16; }
+[data-theme="dark"] #assistant-mount {
+  --as-on: #0b0d16;
+}
 .assistant-launcher {
   display: inline-flex;
   align-items: center;
@@ -23,7 +25,9 @@
   font: 650 14px/1 var(--sans);
   cursor: pointer;
   box-shadow: 0 12px 24px -10px var(--grad-glow, var(--accent));
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
 }
 .assistant-launcher:hover {
   transform: translateY(-2px);

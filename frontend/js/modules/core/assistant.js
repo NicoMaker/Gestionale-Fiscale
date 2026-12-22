@@ -99,13 +99,24 @@
   }
   function addMessage(role, text) {
     const message = el("div", `assistant-message assistant-message-${role}`);
-    message.append(el("div", "assistant-message-label", role === "user" ? "TU" : "ASSISTENTE"), el("div", "assistant-message-text", text));
+    message.append(
+      el(
+        "div",
+        "assistant-message-label",
+        role === "user" ? "TU" : "ASSISTENTE",
+      ),
+      el("div", "assistant-message-text", text),
+    );
     messages.appendChild(message);
     scrollGiu();
     return message;
   }
   function addStatus(text, isError) {
-    const status = el("div", isError ? "assistant-error" : "assistant-empty", text);
+    const status = el(
+      "div",
+      isError ? "assistant-error" : "assistant-empty",
+      text,
+    );
     status.setAttribute("role", isError ? "alert" : "status");
     messages.appendChild(status);
     scrollGiu();
@@ -127,7 +138,11 @@
     w.id = "assistant-welcome";
     w.append(
       el("div", "assistant-welcome-title", titolo || "Cosa vuoi fare?"),
-      el("div", "assistant-welcome-copy", "Scrivi come parleresti a un collega: capisco gli acronimi del gestionale (F24, IVA, LIPE, CU, IMU, CPB, PF, SC…). Posso cercare dati, aprire pagine e schede, spiegare termini o preparare modifiche da confermare."),
+      el(
+        "div",
+        "assistant-welcome-copy",
+        "Scrivi come parleresti a un collega: capisco gli acronimi del gestionale (F24, IVA, LIPE, CU, IMU, CPB, PF, SC…). Posso cercare dati, aprire pagine e schede, spiegare termini o preparare modifiche da confermare.",
+      ),
       chipSuggerimenti(SUGGERIMENTI),
     );
     messages.appendChild(w);
@@ -146,16 +161,25 @@
     try {
       const ids = (pr.clienteIds || []).map(Number).filter(Boolean);
       if (dest.page === "sintesi") {
-        if (typeof _sintesiClienteFiltro !== "undefined") _sintesiClienteFiltro = ids.slice();
-        if (typeof _sintesiTipiUtenteFiltro !== "undefined") _sintesiTipiUtenteFiltro = (pr.tipi || []).slice();
+        if (typeof _sintesiClienteFiltro !== "undefined")
+          _sintesiClienteFiltro = ids.slice();
+        if (typeof _sintesiTipiUtenteFiltro !== "undefined")
+          _sintesiTipiUtenteFiltro = (pr.tipi || []).slice();
         window._sintesiAdpPreset = (pr.adempimentoIds || []).slice();
         // «cosa manca» = celle da fare o parziali
         if (typeof _sintesiStatoFiltri !== "undefined") {
-          _sintesiStatoFiltri = { done: false, partial: Boolean(pr.mancanti), todo: Boolean(pr.mancanti), na: false };
+          _sintesiStatoFiltri = {
+            done: false,
+            partial: Boolean(pr.mancanti),
+            todo: Boolean(pr.mancanti),
+            na: false,
+          };
         }
       } else if (dest.page === "scadenzario_globale") {
         state.globaleSelectedClienti = ids.slice();
-        state.globalePreFiltroAdpMulti = (pr.adempimentoNomi || []).length ? pr.adempimentoNomi.slice() : null;
+        state.globalePreFiltroAdpMulti = (pr.adempimentoNomi || []).length
+          ? pr.adempimentoNomi.slice()
+          : null;
         state.scadGlobale = null; // forza il ricaricamento con i filtri
       }
     } catch (e) {
@@ -179,7 +203,11 @@
     };
     try {
       if (dest.anno && typeof state !== "undefined") state.anno = dest.anno;
-      if (dest.page === "scadenzario" && dest.clienteId && typeof state !== "undefined") {
+      if (
+        dest.page === "scadenzario" &&
+        dest.clienteId &&
+        typeof state !== "undefined"
+      ) {
         const id = Number(dest.clienteId);
         const daLista = (state.clienti || []).find((c) => c.id === id);
         if (typeof socket !== "undefined" && socket && socket.emit) {
@@ -187,7 +215,8 @@
           const chiudi = () => {
             if (fatto) return;
             fatto = true;
-            if (!state.selectedCliente || state.selectedCliente.id !== id) state.selectedCliente = daLista || state.selectedCliente;
+            if (!state.selectedCliente || state.selectedCliente.id !== id)
+              state.selectedCliente = daLista || state.selectedCliente;
             vai();
           };
           socket.once("res:cliente", ({ success, data }) => {
@@ -217,10 +246,16 @@
       ["scadenzario_globale", "Apri in Vista globale"],
       ["sintesi", "Apri in Sintesi adempimenti"],
     ];
-    dati.forEach(([page, testo]) => bottoneApri(parent, { page, anno, preset }, testo));
+    dati.forEach(([page, testo]) =>
+      bottoneApri(parent, { page, anno, preset }, testo),
+    );
   }
   function bottoneApri(parent, dest, testo) {
-    const b = el("button", "assistant-quiet-button", testo || `Apri ${pageLabels[dest.page] || ""}`);
+    const b = el(
+      "button",
+      "assistant-quiet-button",
+      testo || `Apri ${pageLabels[dest.page] || ""}`,
+    );
     b.type = "button";
     b.addEventListener("click", () => {
       apriDestinazione(dest);
@@ -235,7 +270,17 @@
     const t = nome.replaceAll("_", " ");
     return t.charAt(0).toUpperCase() + t.slice(1);
   }
-  const COLONNE_NUMERICHE = new Set(["totale", "aperte", "completate", "clienti", "clienti attivi", "valore", "adempimenti aperti", "assegnati nell anno", "importo"]);
+  const COLONNE_NUMERICHE = new Set([
+    "totale",
+    "aperte",
+    "completate",
+    "clienti",
+    "clienti attivi",
+    "valore",
+    "adempimenti aperti",
+    "assegnati nell anno",
+    "importo",
+  ]);
   function formatValue(value) {
     if (value === null || value === undefined || value === "") return "—";
     if (typeof value === "boolean") return value ? "Sì" : "No";
@@ -252,8 +297,10 @@
         const chiave = v.toLowerCase().replace(/[^a-zà-ù]+/g, "-");
         td.dataset.stato = chiave;
       }
-      if (typeof v === "string" && v.includes("⚠")) td.classList.add("as-scaduta");
-      if (COLONNE_NUMERICHE.has(colonna.replaceAll("_", " "))) td.classList.add("as-num");
+      if (typeof v === "string" && v.includes("⚠"))
+        td.classList.add("as-scaduta");
+      if (COLONNE_NUMERICHE.has(colonna.replaceAll("_", " ")))
+        td.classList.add("as-num");
       tr.appendChild(td);
     });
   }
@@ -265,8 +312,13 @@
         tr.classList.add("as-riga-apribile");
         tr.title = "Clic per aprire lo scadenzario del cliente";
         tr.addEventListener("click", () => {
-          apriDestinazione({ page: "scadenzario", clienteId: row._clienteId, anno: row._anno });
-          if (window.matchMedia("(max-width: 700px)").matches) togglePanel(false);
+          apriDestinazione({
+            page: "scadenzario",
+            clienteId: row._clienteId,
+            anno: row._anno,
+          });
+          if (window.matchMedia("(max-width: 700px)").matches)
+            togglePanel(false);
         });
       }
       body.appendChild(tr);
@@ -278,12 +330,20 @@
     if (result.continuation) ultimiFiltri = result.continuation;
     const card = el("section", "assistant-result assistant-print-selected");
     card.setAttribute("aria-label", result.label || "Risultati");
-    card.appendChild(el("div", "assistant-result-title", result.label || "Risultati"));
+    card.appendChild(
+      el("div", "assistant-result-title", result.label || "Risultati"),
+    );
 
     let colonne = [];
     let body = null;
     if (!result.rows.length) {
-      card.appendChild(el("p", "assistant-empty", "Nessun record corrisponde ai criteri richiesti."));
+      card.appendChild(
+        el(
+          "p",
+          "assistant-empty",
+          "Nessun record corrisponde ai criteri richiesti.",
+        ),
+      );
     } else {
       const wrap = el("div", "assistant-table-wrap");
       const table = el("table", "assistant-table");
@@ -291,7 +351,11 @@
       const head = document.createElement("thead");
       const hr = document.createElement("tr");
       colonne.forEach((c) => {
-        const th = el("th", COLONNE_NUMERICHE.has(c.replaceAll("_", " ")) ? "as-num" : "", titoloColonna(c));
+        const th = el(
+          "th",
+          COLONNE_NUMERICHE.has(c.replaceAll("_", " ")) ? "as-num" : "",
+          titoloColonna(c),
+        );
         th.scope = "col";
         hr.appendChild(th);
       });
@@ -301,12 +365,23 @@
       table.append(head, body);
       wrap.appendChild(table);
       card.appendChild(wrap);
-      if (result.rows.some((r) => r._clienteId)) card.appendChild(el("p", "assistant-result-footnote", "Tocca una riga per aprire lo scadenzario di quel cliente."));
+      if (result.rows.some((r) => r._clienteId))
+        card.appendChild(
+          el(
+            "p",
+            "assistant-result-footnote",
+            "Tocca una riga per aprire lo scadenzario di quel cliente.",
+          ),
+        );
     }
 
     let footnote = null;
     if (result.truncated) {
-      footnote = el("p", "assistant-result-footnote", `Mostrati ${result.rows.length} risultati. Carica gli altri per consultare l’intero archivio.`);
+      footnote = el(
+        "p",
+        "assistant-result-footnote",
+        `Mostrati ${result.rows.length} risultati. Carica gli altri per consultare l’intero archivio.`,
+      );
       card.appendChild(footnote);
     }
 
@@ -314,23 +389,48 @@
     const stampa = el("button", "assistant-quiet-button", "Stampa risultati");
     stampa.type = "button";
     stampa.addEventListener("click", () => {
-      document.querySelectorAll(".assistant-print-selected").forEach((n) => n.classList.remove("assistant-print-selected"));
+      document
+        .querySelectorAll(".assistant-print-selected")
+        .forEach((n) => n.classList.remove("assistant-print-selected"));
       card.classList.add("assistant-print-selected");
       document.body.classList.add("assistant-print-mode");
-      window.addEventListener("afterprint", () => document.body.classList.remove("assistant-print-mode"), { once: true });
+      window.addEventListener(
+        "afterprint",
+        () => document.body.classList.remove("assistant-print-mode"),
+        { once: true },
+      );
       window.print();
     });
     azioni.appendChild(stampa);
     if (result.page) {
-      const dest = { page: result.clienteId && result.entity === "scadenze" ? "scadenzario" : result.page, clienteId: result.clienteId, anno: result.continuation?.year };
+      const dest = {
+        page:
+          result.clienteId && result.entity === "scadenze"
+            ? "scadenzario"
+            : result.page,
+        clienteId: result.clienteId,
+        anno: result.continuation?.year,
+      };
       bottoneApri(azioni, dest, `Apri ${pageLabels[dest.page] || ""}`);
     }
-    const idClienti = [...new Set(result.rows.map((r) => r._clienteId).filter(Boolean))];
-    if (result.clienteId && !idClienti.includes(result.clienteId)) idClienti.push(result.clienteId);
-    if (idClienti.length) bottoniVista(azioni, { clienteIds: idClienti, mancanti: true }, result.anno || result.continuation?.year);
+    const idClienti = [
+      ...new Set(result.rows.map((r) => r._clienteId).filter(Boolean)),
+    ];
+    if (result.clienteId && !idClienti.includes(result.clienteId))
+      idClienti.push(result.clienteId);
+    if (idClienti.length)
+      bottoniVista(
+        azioni,
+        { clienteIds: idClienti, mancanti: true },
+        result.anno || result.continuation?.year,
+      );
     if (result.truncated && body && result.continuation) {
       let nextOffset = result.nextOffset;
-      const altri = el("button", "assistant-quiet-button", "Carica altri risultati");
+      const altri = el(
+        "button",
+        "assistant-quiet-button",
+        "Carica altri risultati",
+      );
       altri.type = "button";
       altri.addEventListener("click", async () => {
         altri.disabled = true;
@@ -338,20 +438,29 @@
           const response = await fetch("/api/assistant/search-more", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ...result.continuation, offset: nextOffset }),
+            body: JSON.stringify({
+              ...result.continuation,
+              offset: nextOffset,
+            }),
             credentials: "same-origin",
           });
           const data = await response.json();
-          if (!response.ok) throw new Error(data.error || "Impossibile caricare altri risultati.");
+          if (!response.ok)
+            throw new Error(
+              data.error || "Impossibile caricare altri risultati.",
+            );
           righe(body, data.result.rows, colonne);
           nextOffset = data.result.nextOffset;
-          footnote.textContent = data.result.truncated ? `Mostrati ${nextOffset} risultati. Carica gli altri per consultare l’intero archivio.` : `Archivio consultato: ${nextOffset} risultati.`;
+          footnote.textContent = data.result.truncated
+            ? `Mostrati ${nextOffset} risultati. Carica gli altri per consultare l’intero archivio.`
+            : `Archivio consultato: ${nextOffset} risultati.`;
           if (data.result.truncated) altri.disabled = false;
           else altri.remove();
           scrollGiu();
         } catch (error) {
           altri.disabled = false;
-          footnote.textContent = error.message || "Impossibile caricare altri risultati.";
+          footnote.textContent =
+            error.message || "Impossibile caricare altri risultati.";
         }
       });
       azioni.appendChild(altri);
@@ -364,7 +473,9 @@
   // ─── guida dentro la chat ─────────────────────────────────────
   function aggiungiGuida(guida) {
     const card = el("section", "assistant-result as-guida");
-    card.appendChild(el("div", "assistant-result-title", guida.titolo || "Guida"));
+    card.appendChild(
+      el("div", "assistant-result-title", guida.titolo || "Guida"),
+    );
     card.appendChild(el("p", "as-guida-intro", guida.intro || ""));
     (guida.sezioni || []).forEach((s) => {
       const det = document.createElement("details");
@@ -396,10 +507,26 @@
   // ─── proposte di modifica (sempre con conferma) ───────────────
   function aggiungiProposta(proposal) {
     const card = el("section", "assistant-action-card");
-    const titolo = proposal.permanent ? "Conferma eliminazione definitiva" : proposal.destructive ? "Conferma eliminazione" : "Conferma operazione";
-    const descrizione = el("p", "assistant-action-description", proposal.description);
+    const titolo = proposal.permanent
+      ? "Conferma eliminazione definitiva"
+      : proposal.destructive
+        ? "Conferma eliminazione"
+        : "Conferma operazione";
+    const descrizione = el(
+      "p",
+      "assistant-action-description",
+      proposal.description,
+    );
     const azioni = el("div", "assistant-result-actions");
-    const conferma = el("button", "assistant-confirm-button", proposal.permanent ? "Conferma eliminazione definitiva" : proposal.destructive ? "Conferma eliminazione" : "Conferma e applica");
+    const conferma = el(
+      "button",
+      "assistant-confirm-button",
+      proposal.permanent
+        ? "Conferma eliminazione definitiva"
+        : proposal.destructive
+          ? "Conferma eliminazione"
+          : "Conferma e applica",
+    );
     conferma.type = "button";
     const annulla = el("button", "assistant-quiet-button", "Annulla");
     annulla.type = "button";
@@ -414,7 +541,8 @@
           credentials: "same-origin",
         });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Operazione non riuscita.");
+        if (!response.ok)
+          throw new Error(data.error || "Operazione non riuscita.");
         card.replaceChildren();
         const ok = el("p", "assistant-success", data.message);
         ok.setAttribute("role", "status");
@@ -434,14 +562,23 @@
       addStatus("Operazione annullata. Nessuna modifica è stata applicata.");
     });
     azioni.append(conferma, annulla);
-    card.append(el("div", "assistant-action-title", titolo), descrizione, azioni);
+    card.append(
+      el("div", "assistant-action-title", titolo),
+      descrizione,
+      azioni,
+    );
     messages.appendChild(card);
     scrollGiu();
   }
   // dopo una modifica ridisegna la pagina aperta, così i dati sono subito aggiornati
   function aggiornaPaginaCorrente() {
     try {
-      if (typeof renderPage === "function" && typeof state !== "undefined" && state.page) setTimeout(() => renderPage(state.page), 400);
+      if (
+        typeof renderPage === "function" &&
+        typeof state !== "undefined" &&
+        state.page
+      )
+        setTimeout(() => renderPage(state.page), 400);
     } catch (e) {
       /* il refresh è solo di cortesia */
     }
@@ -459,24 +596,35 @@
     autoAltezza();
     sendButton.disabled = true;
     const attesa = addStatus("Sto cercando…");
-    const paginaAttiva = document.querySelector(".nav-item.active")?.dataset.page || "";
+    const paginaAttiva =
+      document.querySelector(".nav-item.active")?.dataset.page || "";
     try {
       const response = await fetch("/api/assistant/message", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: pulito, history: history.slice(-6), currentPage: paginaAttiva, ultimiFiltri }),
+        body: JSON.stringify({
+          text: pulito,
+          history: history.slice(-6),
+          currentPage: paginaAttiva,
+          ultimiFiltri,
+        }),
         credentials: "same-origin",
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "La richiesta non è riuscita.");
+      if (!response.ok)
+        throw new Error(data.error || "La richiesta non è riuscita.");
       attesa.remove();
       addMessage("assistant", data.reply || "Fatto.");
-      history.push({ role: "user", content: pulito }, { role: "assistant", content: data.reply || "" });
+      history.push(
+        { role: "user", content: pulito },
+        { role: "assistant", content: data.reply || "" },
+      );
       if (history.length > 12) history.splice(0, history.length - 12);
       if (data.guida) aggiungiGuida(data.guida);
       if (data.result) aggiungiRisultato(data.result);
       if (data.proposal) aggiungiProposta(data.proposal);
-      if (data.suggerimenti) messages.appendChild(chipSuggerimenti(data.suggerimenti));
+      if (data.suggerimenti)
+        messages.appendChild(chipSuggerimenti(data.suggerimenti));
       if (data.apri) {
         const riga = el("div", "assistant-result-actions");
         bottoniVista(riga, data.apri, data.apri.anno);
@@ -504,8 +652,12 @@
 
   // ─── eventi ───────────────────────────────────────────────────
   launcher.addEventListener("click", () => togglePanel(panel.hidden));
-  document.getElementById("assistant-close").addEventListener("click", () => togglePanel(false));
-  document.getElementById("assistant-guide").addEventListener("click", () => inviaMessaggio("Guida"));
+  document
+    .getElementById("assistant-close")
+    .addEventListener("click", () => togglePanel(false));
+  document
+    .getElementById("assistant-guide")
+    .addEventListener("click", () => inviaMessaggio("Guida"));
   document.getElementById("assistant-clear").addEventListener("click", () => {
     history.length = 0;
     ultimiFiltri = null;
@@ -519,14 +671,22 @@
   });
   input.addEventListener("input", autoAltezza);
   input.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
+    if (
+      e.key === "Enter" &&
+      !e.shiftKey &&
+      !e.isComposing &&
+      e.keyCode !== 229
+    ) {
       e.preventDefault();
       inviaMessaggio(input.value);
     } else if (e.key === "ArrowUp" && !input.value && cronologiaInput.length) {
       e.preventDefault();
       posCronologia = Math.max(0, posCronologia - 1);
       input.value = cronologiaInput[posCronologia] || "";
-    } else if (e.key === "ArrowDown" && posCronologia < cronologiaInput.length) {
+    } else if (
+      e.key === "ArrowDown" &&
+      posCronologia < cronologiaInput.length
+    ) {
       posCronologia += 1;
       input.value = cronologiaInput[posCronologia] || "";
     }
@@ -535,5 +695,11 @@
     if (e.key === "Escape" && !panel.hidden) togglePanel(false);
   });
 
-  window.GF_ASSISTENTE = { apri: () => togglePanel(true), chiedi: (t) => { togglePanel(true); inviaMessaggio(t); } };
+  window.GF_ASSISTENTE = {
+    apri: () => togglePanel(true),
+    chiedi: (t) => {
+      togglePanel(true);
+      inviaMessaggio(t);
+    },
+  };
 })();

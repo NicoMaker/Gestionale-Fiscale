@@ -1,32 +1,86 @@
 /* Chatbot: telefono, animazioni e stampa */
 @media (prefers-reduced-motion: no-preference) {
-  .assistant-panel:not([hidden]) { animation: assistant-apri 220ms ease-out; }
+  .assistant-panel:not([hidden]) {
+    animation: assistant-apri 220ms ease-out;
+  }
   .assistant-message,
   .assistant-result,
-  .assistant-action-card { animation: assistant-apri 180ms ease-out; }
+  .assistant-action-card {
+    animation: assistant-apri 180ms ease-out;
+  }
 }
 @keyframes assistant-apri {
-  from { opacity: 0; transform: translateY(12px); }
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
 }
 
 @media (max-width: 640px) {
-  #assistant-mount { right: 12px; bottom: 12px; }
-  .assistant-launcher { min-height: 50px; padding: 0 16px; }
-  .assistant-panel { position: fixed; inset: 10px 8px 72px; width: auto; height: auto; min-height: 0; border-radius: 20px; }
-  .assistant-panel-header { padding: 12px; }
-  .assistant-panel-kicker { display: none; }
-  .assistant-panel-brand::before { grid-row: 1; }
-  .assistant-composer textarea { min-height: 56px; }
-  .assistant-privacy { padding: 9px 14px; }
-  .assistant-messages { padding: 13px; }
+  #assistant-mount {
+    right: 12px;
+    bottom: 12px;
+  }
+  .assistant-launcher {
+    min-height: 50px;
+    padding: 0 16px;
+  }
+  .assistant-panel {
+    position: fixed;
+    inset: 10px 8px 72px;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    border-radius: 20px;
+  }
+  .assistant-panel-header {
+    padding: 12px;
+  }
+  .assistant-panel-kicker {
+    display: none;
+  }
+  .assistant-panel-brand::before {
+    grid-row: 1;
+  }
+  .assistant-composer textarea {
+    min-height: 56px;
+  }
+  .assistant-privacy {
+    padding: 9px 14px;
+  }
+  .assistant-messages {
+    padding: 13px;
+  }
 }
 
 @media print {
-  body.assistant-print-mode * { visibility: hidden !important; }
+  body.assistant-print-mode * {
+    visibility: hidden !important;
+  }
   body.assistant-print-mode .assistant-print-selected,
-  body.assistant-print-mode .assistant-print-selected * { visibility: visible !important; }
-  body.assistant-print-mode .assistant-print-selected { position: fixed !important; inset: 0 auto auto 0 !important; width: 100% !important; max-height: none !important; overflow: visible !important; border: 0 !important; box-shadow: none !important; color: #111 !important; background: #fff !important; }
-  body.assistant-print-mode .assistant-print-selected .assistant-result-actions { display: none !important; }
-  body.assistant-print-mode .assistant-table-wrap { overflow: visible !important; }
-  body.assistant-print-mode .assistant-table th { position: static !important; }
+  body.assistant-print-mode .assistant-print-selected * {
+    visibility: visible !important;
+  }
+  body.assistant-print-mode .assistant-print-selected {
+    position: fixed !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    color: #111 !important;
+    background: #fff !important;
+  }
+  body.assistant-print-mode
+    .assistant-print-selected
+    .assistant-result-actions {
+    display: none !important;
+  }
+  body.assistant-print-mode .assistant-table-wrap {
+    overflow: visible !important;
+  }
+  body.assistant-print-mode .assistant-table th {
+    position: static !important;
+  }
 }

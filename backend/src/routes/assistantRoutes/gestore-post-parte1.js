@@ -65,12 +65,10 @@ router.post(
       return res.json(risposta);
     } catch (error) {
       console.error("[assistant] Errore nella richiesta:", error);
-      return res
-        .status(500)
-        .json({
-          error:
-            "Qualcosa non ha funzionato nell’assistente. Riprova con una frase più semplice.",
-        });
+      return res.status(500).json({
+        error:
+          "Qualcosa non ha funzionato nell’assistente. Riprova con una frase più semplice.",
+      });
     }
   },
 );

@@ -82,7 +82,12 @@ function _popolaSintesiAdpSelect() {
   sel.innerHTML = options;
   if (!sel.dataset.ssinit) initSearchableMultiSelect("sint-filtro-adp");
   else if (sel._ssRefresh) sel._ssRefresh();
-  if (_haPreset && state.page === "sintesi" && typeof renderSintesiTabella === "function") renderSintesiTabella();
+  if (
+    _haPreset &&
+    state.page === "sintesi" &&
+    typeof renderSintesiTabella === "function"
+  )
+    renderSintesiTabella();
 }
 
 // ═══════════════════════════════════════════════════════════════

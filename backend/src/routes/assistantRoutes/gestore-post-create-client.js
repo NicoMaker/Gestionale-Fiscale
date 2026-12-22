@@ -47,21 +47,17 @@ router.post("/assistant/confirm", requireSameOrigin, (req, res) => {
     pendingActions.delete(token);
     try {
       const message = applicaSetStato(azione);
-      req.app
-        .get("io")
-        ?.emit("broadcast:scadenzario_updated", {
-          id_cliente: azione.clienteId,
-          anno: azione.anno,
-        });
+      req.app.get("io")?.emit("broadcast:scadenzario_updated", {
+        id_cliente: azione.clienteId,
+        anno: azione.anno,
+      });
       return res.json({ message });
     } catch (error) {
       console.error("[assistant] Cambio stato non riuscito:", error.message);
-      return res
-        .status(409)
-        .json({
-          error:
-            "Non ho potuto cambiare lo stato: i periodi non esistono più. Controlla lo Scadenzario cliente.",
-        });
+      return res.status(409).json({
+        error:
+          "Non ho potuto cambiare lo stato: i periodi non esistono più. Controlla lo Scadenzario cliente.",
+      });
     }
   }
   const ctx25 = { req: req, res: res };
