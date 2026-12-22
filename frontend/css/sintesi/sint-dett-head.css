@@ -1,0 +1,144 @@
+.sint-dett-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.sint-dett-cliente {
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.sint-dett-adp {
+  font-size: 12.5px;
+  color: var(--t2);
+  margin-top: 2px;
+}
+
+.sint-dett-grid-wrap {
+  margin-bottom: 16px;
+}
+
+.sint-dett-grid-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--t2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+
+.sint-dett-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 8px;
+}
+
+.sint-dett-chip {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border-radius: 10px;
+  border: 1.5px solid var(--b1);
+  background: var(--bg);
+  transition:
+    transform 0.1s,
+    border-color 0.1s;
+}
+
+.sint-dett-chip:hover {
+  transform: scale(1.06);
+  border-color: var(--accent);
+}
+
+.sint-dett-chip-ico {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.sint-dett-chip-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  font-family: var(--mono);
+  color: var(--t2);
+}
+
+.sint-dett-chip-completato {
+  background: var(--green-d);
+  border-color: var(--green);
+}
+
+.sint-dett-chip-completato .sint-dett-chip-lbl {
+  color: var(--green);
+}
+
+.sint-dett-chip-in_corso {
+  background: var(--yellow-d);
+  border-color: var(--yellow);
+}
+
+.sint-dett-chip-in_corso .sint-dett-chip-lbl {
+  color: var(--yellow);
+}
+
+.sint-dett-chip-da_fare {
+  background: var(--red-d);
+  border-color: var(--red);
+}
+
+.sint-dett-chip-da_fare .sint-dett-chip-lbl {
+  color: var(--red);
+}
+
+.sint-dett-chip-n_a {
+  background: var(--s2);
+  border-color: var(--b0);
+}
+
+.sint-dett-chip-n_a .sint-dett-chip-lbl {
+  color: var(--t3);
+}
+
+.sint-dett-chip-text_only {
+  background: var(--purple-d);
+  border-color: var(--purple);
+}
+
+.sint-dett-chip-text_only .sint-dett-chip-lbl {
+  color: var(--purple);
+}
+
+.sint-dett-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.sint-dett-table th {
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 2px solid var(--b0);
+  color: var(--t2);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sint-dett-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--b0);
+}
+
+.sint-dett-table tr.flash {
+  background: var(--accent-d);
+  transition: background 0.3s ease;
+}

@@ -1,0 +1,141 @@
+/* ── Bottoni ─────────────────────────────────────────────── */
+.btn {
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 13px;
+  min-height: 38px;
+  letter-spacing: -0.005em;
+  transition:
+    transform 0.15s var(--ease),
+    box-shadow 0.2s var(--ease),
+    background 0.2s,
+    border-color 0.2s,
+    filter 0.2s;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-primary {
+  background: var(--accent-gradient);
+  color: #fff;
+  border: 0;
+  box-shadow: 0 4px 14px var(--accent-glow);
+}
+
+[data-theme="dark"] .btn-primary {
+  color: #0b0d16;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 8px 22px var(--accent-glow);
+  filter: brightness(1.05);
+}
+
+.btn-secondary {
+  background: var(--s0);
+  border: 1px solid var(--b1);
+  color: var(--t1);
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent-b);
+  background: var(--accent-d);
+  color: var(--accent);
+}
+
+.btn-sm {
+  min-height: 32px;
+  font-size: 12px;
+}
+
+.btn-xs {
+  min-height: 26px;
+  font-size: 11px;
+  border-radius: 8px;
+}
+
+/* ── Card, statistiche, tabelle ─────────────────────────── */
+.stat-card,
+.table-wrap,
+.dash-adp-card,
+.glob-cliente-card,
+.riepilogo-adp-card,
+.cliente-card {
+  background: var(--s0);
+  border: 1px solid var(--b0);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+  transition:
+    box-shadow 0.25s var(--ease),
+    transform 0.25s var(--ease),
+    border-color 0.25s;
+}
+
+.stat-card:hover,
+.dash-adp-card:hover,
+.glob-cliente-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+  border-color: var(--accent-b);
+}
+
+.stat-card {
+  padding: 18px 20px;
+}
+
+.table-wrap {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-header {
+  background: transparent;
+  border-bottom: 1px solid var(--b0);
+  padding: 14px 18px;
+}
+
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+
+thead th {
+  background: var(--s1);
+  color: var(--t2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--b0);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+tbody td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--b0);
+  font-size: 13.5px;
+  vertical-align: middle;
+}
+
+tbody tr {
+  transition: background 0.15s;
+}
+
+tbody tr:hover {
+  background: var(--accent-d);
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}

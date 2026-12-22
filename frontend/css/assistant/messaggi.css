@@ -1,0 +1,54 @@
+/* Chatbot: messaggi, benvenuto e campo di scrittura */
+.assistant-messages { display: flex; flex: 1; flex-direction: column; gap: 12px; overflow: auto; padding: 18px; }
+.assistant-message { max-width: 90%; padding: 10px 14px; border-radius: 18px; flex: none; }
+.assistant-message-user {
+  align-self: flex-end;
+  border-bottom-right-radius: 6px;
+  background: var(--as-grad);
+}
+.assistant-message-assistant {
+  align-self: flex-start;
+  border-bottom-left-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--b0);
+}
+.assistant-message-label { margin-bottom: 3px; color: var(--t3); font: 600 10px/1.4 var(--mono); letter-spacing: 0.04em; }
+.assistant-message-text { color: var(--t0); font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-message-user .assistant-message-label,
+.assistant-message-user .assistant-message-text { color: var(--as-on); }
+.assistant-welcome { padding: 6px 0; }
+.assistant-welcome-title { color: var(--t0); font-size: 19px; font-weight: 700; }
+.assistant-welcome-copy { margin-top: 6px; color: var(--t2); font-size: 13px; line-height: 1.55; }
+.assistant-suggestions { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.assistant-suggestion {
+  padding: 12px 14px;
+  border: 1px solid var(--b0);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--t1);
+  font: 600 12.5px/1.35 var(--sans);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+.assistant-suggestion:hover { border-color: var(--accent); color: var(--t0); transform: translateX(3px); }
+.assistant-composer { display: flex; align-items: flex-end; gap: 8px; margin: 12px; padding: 6px; border: 1px solid var(--b0); border-radius: 18px; background: var(--bg); }
+.assistant-composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.assistant-composer textarea { flex: 1; min-height: 40px; max-height: 120px; resize: none; padding: 10px; border: 0; outline: 0; box-shadow: none; background: transparent; color: var(--t0); font: 400 13.5px/1.5 var(--sans); }
+.assistant-composer textarea::placeholder { color: var(--t3); }
+.assistant-composer .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.assistant-send,
+.assistant-confirm-button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--as-grad); color: var(--as-on); font: 650 12.5px/1 var(--sans); cursor: pointer; }
+.assistant-send:disabled,
+.assistant-confirm-button:disabled { opacity: 0.6; cursor: wait; }
+/* il campo resta senza bordo proprio anche nel tema scuro */
+#assistant-mount .assistant-composer textarea#assistant-input { border: 0 !important; background: transparent !important; box-shadow: none !important; outline: 0 !important; }
+
+/* Selezione del testo per copiare: sempre leggibile, anche sulle bolle colorate dell'utente */
+.assistant-message ::selection,
+.assistant-message::selection,
+.assistant-result ::selection,
+.assistant-guide ::selection { background: Highlight; color: HighlightText; }
+.assistant-message-user ::selection,
+.assistant-message-user::selection { background: rgba(255, 255, 255, 0.92); color: #111827; }
+.assistant-message-text, .assistant-result, .assistant-table td, .assistant-table th { -webkit-user-select: text; user-select: text; }

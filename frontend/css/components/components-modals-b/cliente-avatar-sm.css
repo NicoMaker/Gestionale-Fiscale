@@ -1,0 +1,111 @@
+/* ════════════════════════════════════════════════════════════════
+   AVATAR ADATTIVO
+   ════════════════════════════════════════════════════════════════ */
+.cliente-avatar-sm,
+.cpc-avatar,
+.det-avatar,
+.gcr-avatar,
+.cliente-info-avatar {
+  overflow: hidden;
+  word-break: break-all;
+  line-height: 1;
+}
+
+.av-len-1,
+.av-len-2 {
+  font-size: 13px;
+}
+
+.av-len-3 {
+  font-size: 10px;
+}
+
+.av-len-4 {
+  font-size: 8px;
+}
+
+.cpc-avatar.av-len-3 {
+  font-size: 15px;
+}
+
+.cpc-avatar.av-len-4 {
+  font-size: 12px;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CHECKBOX PILL
+   ════════════════════════════════════════════════════════════════ */
+.checkbox-pill {
+  cursor: pointer;
+  transition: all 0.14s;
+  justify-content: center;
+  align-items: center;
+}
+
+.checkbox-pill:hover {
+  transform: scale(1.04);
+  box-shadow: var(--shadow-md);
+}
+
+.cbx-btn-row {
+  display: flex;
+  gap: 4px;
+  justify-content: space-between;
+  margin-top: 2px;
+}
+
+.cbx-btn {
+  flex: 1;
+  padding: 4px 0;
+  border-radius: 6px;
+  border: 1px solid var(--b1);
+  background: var(--s1);
+  color: var(--t3);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  text-align: center;
+  transition: all 0.12s;
+}
+
+.cbx-btn:hover {
+  background: var(--s2);
+  border-color: var(--accent);
+  transform: scale(1.08);
+}
+
+.cbx-btn.cbx-green {
+  background: var(--green-d);
+  border-color: color-mix(in srgb, var(--green) 40%, transparent);
+  color: var(--green);
+}
+
+.cbx-btn.cbx-gray {
+  background: var(--s1);
+  border-color: var(--b1);
+  color: var(--t2);
+}
+
+.cbx-btn.cbx-red {
+  background: var(--red-d);
+  border-color: color-mix(in srgb, var(--red) 40%, transparent);
+  color: var(--red);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   SELECT GENERAL FIX
+   ════════════════════════════════════════════════════════════════ */
+.select,
+select {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topbar-select,
+.ss-trigger {
+  max-width: 100%;
+  min-width: auto;
+  width: auto;
+}

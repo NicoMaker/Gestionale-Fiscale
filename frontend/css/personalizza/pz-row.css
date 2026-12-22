@@ -1,0 +1,143 @@
+.pz-row label,
+.pz-lbl {
+  flex: 1;
+  font-size: 13px;
+  color: var(--t1);
+}
+
+.pz-row input[type="color"] {
+  flex: none;
+  width: 44px;
+  height: 30px;
+  padding: 2px;
+  border: 1px solid var(--b1);
+  border-radius: var(--r-xs);
+  background: var(--s1);
+  cursor: pointer;
+}
+
+.pz-mini {
+  appearance: none;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--t2);
+  cursor: pointer;
+}
+
+.pz-mini:hover {
+  background: var(--s2);
+  color: var(--t0);
+}
+
+.pz-row select {
+  flex: none;
+  max-width: 190px;
+}
+
+/* Slider */
+.pz-row-range {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.pz-row-range output {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--t2);
+}
+
+.pz-row-range input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+/* Segmentato */
+.pz-seg {
+  display: inline-flex;
+  border: 1px solid var(--b1);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+}
+
+.pz-seg button {
+  appearance: none;
+  border: 0;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--t1);
+  background: var(--s1);
+  cursor: pointer;
+}
+
+.pz-seg button + button {
+  border-left: 1px solid var(--b1);
+}
+
+.pz-seg button.on {
+  background: var(--accent);
+  color: var(--on-accent, #fff);
+}
+
+.pz-row-seg {
+  flex-wrap: wrap;
+}
+
+/* Checkbox */
+.pz-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--t1);
+  cursor: pointer;
+}
+
+.pz-check input {
+  accent-color: var(--accent);
+}
+
+/* Pulsanti */
+.pz-btn {
+  appearance: none;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--t0);
+  background: var(--s1);
+  border: 1px solid var(--b1);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.pz-btn:hover {
+  border-color: var(--accent);
+}
+
+.pz-danger {
+  color: var(--red);
+}
+
+.pz-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--b0);
+  background: var(--s0);
+}
+
+.pz-foot .pz-danger {
+  margin-right: auto;
+}
+
+.pz-panel :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

@@ -3,6 +3,7 @@ const router = express.Router();
 
 const healthRoutes = require("./healthRoutes");
 const downloadRoutes = require("./downloadRoutes");
+const assistantRoutes = require("./assistantRoutes");
 
 /**
  * Aggrega tutte le route API sotto il prefisso `/api`:
@@ -14,5 +15,6 @@ const downloadRoutes = require("./downloadRoutes");
  */
 router.use("/api", healthRoutes);
 router.use("/api", downloadRoutes);
+router.use("/api", assistantRoutes);
 
 module.exports = router;

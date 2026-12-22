@@ -1,0 +1,62 @@
+/* ─── FOCUS VISIBILE SU ELEMENTI INTERATTIVI CUSTOM ──────────── */
+.checkbox-pill:focus-visible,
+.cbx-btn:focus-visible,
+.flag-chip:focus-visible,
+.tip-percorso-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ─── CONTEGGI (clienti, scadenze, ecc.) — coerenti ovunque ──── */
+/* Pillola accanto a un titolo: "Clienti [12]" */
+.count-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 8px;
+  margin-left: 8px;
+  border-radius: var(--r-full);
+  background: var(--accent-d);
+  border: 1px solid var(--accent-b);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Enfasi di un numero dentro una frase: "12 clienti · 5 tipi" */
+.count-num {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.cliente-avatar-sm,
+.det-avatar,
+.cliente-info-avatar,
+.cpc-avatar,
+.gcr-avatar {
+  font-family: var(--sans);
+  font-weight: 700;
+}
+
+/* ─── RIDUZIONE MOTION — rispetta preferenza utente ──────────── */
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary::after,
+  .logo-icon::after {
+    display: none;
+  }
+}
+
+/* ─── PRINT — nessuna texture, nessuna ombra ──────────────────── */
+@media print {
+  .content {
+    background-image: none !important;
+  }
+}

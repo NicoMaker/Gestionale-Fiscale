@@ -1,0 +1,143 @@
+.gf-card {
+  display: flex;
+  flex-direction: column;
+  width: min(780px, 100%);
+  max-height: min(88vh, 760px);
+  color: var(--t0);
+  background: var(--s0);
+  border: 1px solid var(--b1);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-xl);
+  overflow: hidden;
+  font-family: var(--sans);
+}
+
+.gf-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--b0);
+}
+
+.gf-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.gf-tabs {
+  display: inline-flex;
+  flex: 1;
+  gap: 6px;
+}
+
+.gf-tabs button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--t1);
+  background: var(--s1);
+  border: 1px solid var(--b0);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.gf-tabs button.on {
+  color: var(--on-accent, #fff);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.gf-tabs button.on kbd {
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
+}
+
+.gf-x {
+  appearance: none;
+  padding: 3px 9px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-d);
+  border: 1px solid var(--accent-b);
+  border-radius: var(--r-xs);
+  cursor: pointer;
+}
+
+.gf-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 20px 18px;
+  outline: none;
+}
+
+.gf-body h3 {
+  margin: 20px 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--t0);
+}
+
+.gf-lead {
+  margin: 12px 0 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--t1);
+}
+
+.gf-muted {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--t2);
+}
+
+.gf-leg {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+}
+
+.gf-leg td {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--b0);
+  vertical-align: middle;
+  font-size: 13px;
+  color: var(--t0);
+  background: none;
+}
+
+.gf-leg .gf-sample {
+  width: 150px;
+  white-space: nowrap;
+}
+
+.gf-chip {
+  display: inline-block;
+  padding: 2px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
+  border-radius: var(--r-xs);
+}
+
+.gf-scaduto {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #fff;
+  background: var(--orange);
+  border-radius: 4px;
+}

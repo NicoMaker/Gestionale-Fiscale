@@ -1,0 +1,16 @@
+/* Chatbot: tabelle dati, stati e guida interna */
+.assistant-table td.as-num, .assistant-table th.as-num { text-align: right; font-variant-numeric: tabular-nums; }
+.assistant-table td.as-scaduta { color: var(--red, #b42318); font-weight: 600; }
+.assistant-table td.as-stato { font-weight: 600; }
+.assistant-table td.as-stato[data-stato="completato"] { color: var(--green, #0f7b4d); }
+.assistant-table td.as-stato[data-stato="in-corso"] { color: var(--amber, #b45309); }
+.assistant-table td.as-stato[data-stato="da-fare"] { color: var(--red, #b42318); }
+.assistant-table tr.as-riga-apribile { cursor: pointer; }
+.assistant-table td { max-width: 220px; }
+.as-guida-intro { margin: 0 0 8px; color: var(--t1); font-size: 12.5px; line-height: 1.55; }
+.as-guida-sezione { margin-top: 6px; border: 1px solid var(--b0); border-radius: 12px; background: var(--bg); }
+.as-guida-sezione summary { padding: 9px 12px; color: var(--t0); font-size: 12.5px; font-weight: 650; cursor: pointer; }
+.as-guida-sezione .assistant-suggestions { padding: 0 10px 10px; }
+.as-guida-note { margin: 10px 0 0; padding-left: 18px; color: var(--t2); font-size: 11.5px; line-height: 1.55; }
+.assistant-composer textarea { resize: none; max-height: 120px; }
+.assistant-messages .assistant-suggestions { margin-top: 4px; }

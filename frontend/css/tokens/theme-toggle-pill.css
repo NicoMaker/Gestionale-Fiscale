@@ -1,0 +1,127 @@
+[data-theme="dark"] .theme-toggle-pill {
+  background: var(--accent);
+}
+
+[data-theme="dark"] .theme-toggle-pill::after {
+  transform: translateX(16px);
+}
+
+/* ─── GLOBAL TRANSITION ──────────────────────────────────────── */
+body,
+.sidebar,
+.topbar,
+.content,
+.modal,
+.card,
+.table,
+.input,
+.select,
+.btn {
+  transition:
+    background-color var(--duration-normal) ease,
+    border-color var(--duration-normal) ease,
+    color var(--duration-fast) ease,
+    box-shadow var(--duration-normal) ease;
+}
+
+/* ─── DARK MODE: INPUTS & SELECTS ────────────────────────────── */
+[data-theme="dark"] .input,
+[data-theme="dark"] .select,
+[data-theme="dark"] input[type="text"],
+[data-theme="dark"] input[type="number"],
+[data-theme="dark"] input[type="date"],
+[data-theme="dark"] input[type="email"],
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background: var(--s1);
+  color: var(--t0);
+  border-color: var(--b1);
+}
+
+[data-theme="dark"] .input::placeholder,
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+  color: var(--t3);
+}
+
+[data-theme="dark"] .input:focus,
+[data-theme="dark"] select:focus,
+[data-theme="dark"] textarea:focus {
+  border-color: var(--accent);
+  background: var(--s0);
+  box-shadow: var(--shadow-glow);
+}
+
+/* ─── DARK MODE: MODALS ──────────────────────────────────────── */
+[data-theme="dark"] .modal-overlay {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+[data-theme="dark"] .modal {
+  background: var(--s0);
+  border-color: var(--b1);
+}
+
+/* ─── DARK MODE: TABLES ──────────────────────────────────────── */
+[data-theme="dark"] thead th {
+  background: var(--s1);
+  color: var(--t2);
+  border-color: var(--b1);
+}
+
+[data-theme="dark"] tbody tr:hover td {
+  background: var(--s1);
+}
+
+[data-theme="dark"] tbody tr:nth-child(even) td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* ─── DARK MODE: CARDS ───────────────────────────────────────── */
+[data-theme="dark"] .card,
+[data-theme="dark"] .stat-card,
+[data-theme="dark"] .infobox,
+[data-theme="dark"] .alert {
+  background: var(--s0);
+  border-color: var(--b0);
+}
+
+/* ─── DARK MODE: SCROLLBAR ───────────────────────────────────── */
+[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: var(--s0);
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: var(--b2);
+}
+
+/* ─── DARK MODE: KEYFRAMES FIX ───────────────────────────────── */
+[data-theme="dark"] .fh-flash {
+  animation: fh-flash-dark-kf 0.35s ease-out;
+}
+
+[data-theme="dark"] .fh-flash-empty {
+  animation: fh-flash-empty-dark-kf 0.4s ease-out;
+}
+
+@keyframes fh-flash-dark-kf {
+  0% {
+    background-color: var(--green-d);
+    border-color: var(--green);
+  }
+  100% {
+    background-color: var(--s1);
+    border-color: var(--b1);
+  }
+}
+
+@keyframes fh-flash-empty-dark-kf {
+  0% {
+    background-color: var(--red-d);
+    border-color: var(--red);
+  }
+  100% {
+    background-color: var(--s1);
+    border-color: var(--b1);
+  }
+}

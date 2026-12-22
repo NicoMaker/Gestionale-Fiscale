@@ -1,0 +1,101 @@
+.sint-legend-dot {
+  box-shadow: var(--v3-shadow-inset);
+}
+
+.sint-dett-chip {
+  box-shadow: var(--v3-shadow-inset);
+  font-weight: 600;
+}
+
+/* ─── NOTIFICHE TOAST → vetro sollevato con ingresso morbido ─────── */
+.notif {
+  backdrop-filter: saturate(150%) blur(16px);
+  -webkit-backdrop-filter: saturate(150%) blur(16px);
+  box-shadow: var(--v3-shadow-float);
+  animation: v3-toast-in var(--duration-normal) var(--ease-spring);
+}
+
+@keyframes v3-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ─── CARD TIPOLOGIA / RIEPILOGO ADEMPIMENTO → intestazione a rilievo ─ */
+.tp-card-header,
+.riepilogo-adp-header,
+.adp-card-header,
+.adp-def-card-top,
+.dash-adp-card-top,
+.cat-section-header {
+  position: relative;
+}
+
+.riepilogo-adp-header-icon {
+  box-shadow: var(--v3-shadow-inset);
+}
+
+/* ─── TABELLA — SCROLL WRAP con sfumatura ai bordi ───────────────── */
+.table-scroll-wrap {
+  background:
+    linear-gradient(90deg, var(--s0) 0%, transparent 24px),
+    linear-gradient(270deg, var(--s0) 0%, transparent 24px);
+  background-repeat: no-repeat;
+  background-attachment: local, local;
+}
+
+/* ─── AZIONI TOPBAR (selettore periodo, pulsanti a destra) ───────── */
+.topbar-select {
+  border-radius: var(--r-xs);
+  font-weight: 600;
+  transition: box-shadow var(--duration-fast) ease;
+}
+
+.topbar-select:focus {
+  box-shadow: 0 0 0 4px var(--v3-ring);
+}
+
+.topbar-actions,
+.topbar-right {
+  gap: 10px;
+}
+
+/* ─── SIDEBAR MOBILE OVERLAY → dissolvenza morbida ───────────────── */
+.sidebar-overlay {
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: v3-fade-up var(--duration-fast) var(--ease-out) reverse;
+}
+
+/* ─── STAT VALUE DELLE CARD ANNIDATE (cpc, gcr, det, riepilogo) ─── */
+.cpc-stat-num,
+.year-num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* ─── RIDUZIONE MOVIMENTO ─────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .nav-item::before,
+  .stat-card,
+  .card,
+  .btn,
+  .modal,
+  [class*="-card"],
+  [class*="-chip"],
+  [class*="-pill"],
+  [class*="-avatar"],
+  .empty-icon,
+  .empty-state-icon,
+  .sint-cell,
+  .notif,
+  .ss-panel {
+    transition: none !important;
+    animation: none !important;
+  }
+}

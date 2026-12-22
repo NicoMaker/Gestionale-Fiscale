@@ -1,0 +1,28 @@
+.pp-cont-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pp-cont-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-family: var(--mono);
+}
+
+.pp-cont-check {
+  font-size: 12px;
+  width: 14px;
+  flex-shrink: 0;
+}
+
+.pp-cont-lbl {
+  flex: 1;
+  color: var(--t2);
+}
+
+.pp-cont-val {
+  font-weight: 700;
+}

@@ -1,0 +1,52 @@
+.badge-per {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--accent-d);
+  color: var(--accent);
+  border: 1px solid var(--accent-b);
+}
+
+/* ─── CAT MINI BADGE ─────────────────────────────────────────── */
+.cat-mini-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid;
+  cursor: help;
+  transition:
+    transform 0.12s,
+    opacity 0.12s;
+}
+
+.cat-mini-badge:hover {
+  transform: scale(1.1);
+}
+
+.cat-det-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid;
+  cursor: help;
+}
+
+.sottotipo-badge-full {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  background: var(--green-d);
+  border: 1px solid var(--green-b);
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green);
+}

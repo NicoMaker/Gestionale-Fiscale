@@ -1,0 +1,138 @@
+[class*="-card"]:not(.nav-item):not(.theme-toggle):hover,
+.cliente-preview-card:hover,
+.globale-preview-card:hover {
+  box-shadow: var(--v3-shadow-float);
+  border-color: var(--b1);
+}
+
+/* ─── BADGE / CHIP / PILL / TAG → linguaggio unico e coerente ────── */
+[class*="-badge"],
+[class*="-chip"],
+[class*="-pill"],
+[class*="-tag"] {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition:
+    transform var(--duration-fast) var(--ease-spring),
+    box-shadow var(--duration-fast) ease;
+}
+
+[class*="-chip"]:not(.dash-multisel-bar *):hover,
+[class*="-pill"]:hover {
+  transform: translateY(-1px);
+}
+
+.checkbox-pill,
+.class-pill,
+.per-pill,
+.periodo-pill,
+.count-chip,
+.riepilogo-chip,
+.tip-chip-label,
+.flag-chip {
+  box-shadow: var(--v3-shadow-inset);
+}
+
+/* ─── AVATAR → cornice/ring morbida, senza toccare i colori JS ───── */
+[class*="-avatar"] {
+  box-shadow:
+    0 0 0 2px var(--s0),
+    0 0 0 3px var(--b0),
+    var(--shadow-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition: box-shadow var(--duration-fast) ease;
+}
+
+[class*="-avatar"]:hover {
+  box-shadow:
+    0 0 0 2px var(--s0),
+    0 0 0 3px var(--accent),
+    var(--shadow-sm);
+}
+
+/* ─── VARIANTI BOTTONE (danger/success/purple/cyan/orange/print) ── */
+.btn-danger,
+.btn-success,
+.btn-purple,
+.btn-cyan,
+.btn-orange,
+.btn-print {
+  border-width: 1px;
+  border-style: solid;
+  font-weight: 600;
+  transition:
+    transform var(--duration-fast) var(--ease-spring),
+    box-shadow var(--duration-fast) ease,
+    background var(--duration-fast) ease;
+}
+
+.btn-danger:hover,
+.btn-success:hover,
+.btn-purple:hover,
+.btn-cyan:hover,
+.btn-orange:hover,
+.btn-print:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-danger:active,
+.btn-success:active,
+.btn-purple:active,
+.btn-cyan:active,
+.btn-orange:active,
+.btn-print:active {
+  transform: translateY(0);
+}
+
+.btn-xs,
+.btn-sm {
+  border-radius: var(--r-xs);
+}
+
+/* ─── BOTTOM NAV (mobile) → vetro flottante ancorato ─────────────── */
+.bottom-nav {
+  background: var(--v3-glass);
+  backdrop-filter: saturate(140%) blur(20px);
+  -webkit-backdrop-filter: saturate(140%) blur(20px);
+  border-top: 1px solid var(--v3-glass-border);
+  box-shadow: 0 -8px 24px -12px rgba(28, 25, 19, 0.18);
+}
+
+.bn-item {
+  position: relative;
+  transition:
+    color var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-spring);
+}
+
+.bn-item.active {
+  color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.bn-item.active .bn-icon {
+  filter: drop-shadow(0 2px 6px var(--accent-glow));
+}
+
+/* ─── EMPTY STATE → icona che respira, non statica ───────────────── */
+.empty,
+.empty-state {
+  animation: v3-fade-up var(--duration-slow) var(--ease-out);
+}
+
+.empty-icon,
+.empty-state-icon {
+  animation: v3-float 3.6s ease-in-out infinite;
+}
+
+@keyframes v3-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}

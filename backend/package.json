@@ -8,7 +8,11 @@
     "dev": "nodemon server.js",
     "dati": "node src/config/seed-demo.js",
     "dati:dev": "node src/config/seed-demo.js && nodemon server.js",
-    "dati:start": "node src/config/seed-demo.js && node server.js"
+    "dati:start": "node src/config/seed-demo.js && node server.js",
+    "test:assistente": "node scripts/test-assistente.js",
+    "test:percorsi": "node scripts/test-percorsi.js",
+    "test:pagine": "node scripts/test-pagine.js",
+    "test:tutto": "npm run test:assistente && npm run test:percorsi && npm run test:pagine"
   },
   "author": "Nico Maker",
   "license": "ISC",
@@ -20,6 +24,10 @@
     "nodemon": "^3.1.14",
     "socket.io": "^4.8.3",
     "socket.io-client": "^4.8.3",
-    "sql.js": "^1.14.1"
+    "sql.js": "^1.14.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "pdfkit": "^0.21.0"
   }
 }

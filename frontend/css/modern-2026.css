@@ -98,6 +98,7 @@ h3,
 }
 ::selection {
   background: var(--accent-b);
+  color: var(--t0, inherit);
 }
 :focus-visible {
   outline: 2px solid var(--accent);

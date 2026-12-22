@@ -1,0 +1,26 @@
+const { router } = require("./assistantRoutes/router");
+require("./assistantRoutes/intent-schema");
+require("./assistantRoutes/find-exact-active-client");
+require("./assistantRoutes/search-data-ramo-corpo");
+require("./assistantRoutes/search-data-parte2");
+require("./assistantRoutes/search-data-parte3");
+require("./assistantRoutes/find-trash-item");
+require("./assistantRoutes/prepare-action-create-note");
+require("./assistantRoutes/prepare-action-create-adempimento");
+require("./assistantRoutes/prepare-action-assign-adempimento2");
+require("./assistantRoutes/prepare-action-delete-client");
+require("./assistantRoutes/prepare-action-delete-document");
+require("./assistantRoutes/prepare-action-delete-adempimento2");
+require("./assistantRoutes/prepare-action-restore-all-trash");
+require("./assistantRoutes/prepare-action-delete-adempimento-parte3");
+require("./assistantRoutes/gestore-post-parte1");
+require("./assistantRoutes/gestore-post-create-client2-delete-note-delete-trash-item");
+require("./assistantRoutes/gestore-post-create-client2-delete-note-restore-trash");
+require("./assistantRoutes/gestore-post-create-client2-delete-note-restore-all-trash");
+require("./assistantRoutes/gestore-post-create-client2-delete-note-delete-adempimento");
+require("./assistantRoutes/gestore-post-create-client2-delete-note");
+require("./assistantRoutes/gestore-post-create-client2-assign-adempimento");
+require("./assistantRoutes/gestore-post-create-client2");
+require("./assistantRoutes/gestore-post-create-client");
+
+module.exports = router;

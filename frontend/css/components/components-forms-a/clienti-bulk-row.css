@@ -1,0 +1,134 @@
+.clienti-bulk-row:has(.clienti-bulk-cb:checked) td {
+  background: var(--red-d);
+}
+
+.appunti-bulk-row:has(.appunti-bulk-cb:checked) td {
+  background: var(--red-d);
+}
+
+.pb-bulk-card:has(.pb-bulk-cb:checked) {
+  border-color: var(--red) !important;
+  background: var(--red-d);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   BOTTOM NAV (mobile quick-access)
+   ════════════════════════════════════════════════════════════════ */
+.bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--bg);
+  border-top: 1px solid var(--b0);
+  padding: 6px 4px env(safe-area-inset-bottom, 8px);
+  z-index: 180;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.07);
+}
+
+.bottom-nav-inner {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.bn-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 12px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  color: var(--t3);
+  transition: color 0.15s;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  background: none;
+  border: none;
+  font-family: var(--sans);
+  min-width: 52px;
+}
+
+.bn-item:active {
+  background: var(--s1);
+}
+
+.bn-item.active {
+  color: var(--accent);
+}
+
+.bn-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+@media (max-width: 768px) {
+  .bottom-nav {
+    display: block;
+  }
+  .content {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 8px));
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   TOUCH OPTIMIZATIONS
+   ════════════════════════════════════════════════════════════════ */
+@media (hover: none) and (pointer: coarse) {
+  .btn {
+    min-height: 44px;
+  }
+  .nav-item {
+    min-height: 48px;
+  }
+  .periodo-pill {
+    min-height: 72px;
+  }
+  .flag-chip {
+    min-height: 44px;
+  }
+  .input,
+  .select {
+    min-height: 44px;
+  }
+  /* Hide hover tooltip on touch devices */
+  .periodo-pill:hover::after {
+    display: none;
+  }
+}
+
+/* ─── TOPBAR: allineamento select/input ──────────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  height: var(--topbar-h);
+}
+
+.topbar select,
+.search-box select,
+.filter-item select,
+.topbar-right select,
+.topbar-right input {
+  height: 36px;
+  line-height: 36px;
+  padding: 0 12px;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.topbar-right,
+.search-box-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  height: auto;
+}
